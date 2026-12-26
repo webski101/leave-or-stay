@@ -1,4 +1,4 @@
-Wallet: 0x3d7123b9f2A65a0466f41f25141af8729294c9e6
+0x3d7123b9f2A65a0466f41f25141af8729294c9e6
 
 Shop: https://stay-or-leave-jjn7.onrender.com
 
