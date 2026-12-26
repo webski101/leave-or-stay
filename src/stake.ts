@@ -9,7 +9,7 @@ import { same } from "./market.ts";
 import { feesFrom } from "./math.ts";
 import { hex } from "./rpc.ts";
 import type { Read, Rpc } from "./rpc.ts";
-import { insideOf } from "./state.ts";
+import { insideOf, termReads, termsFrom } from "./state.ts";
 import type { Gauge, Pair, Place, State } from "./state.ts";
 
 const topic = (x: bigint | Hex) => `0x${BigInt(x).toString(16).padStart(64, "0")}` as Hex;
@@ -35,15 +35,15 @@ export async function rewardNow(rpc: Rpc, place: Place, g: Gauge, id: bigint, s:
  *  At those the gauge writes down the counter itself, so no block is read half way. */
 export async function rewardBetween(rpc: Rpc, place: Place, g: Gauge, id: bigint, first: Mark, from: State | undefined, marks: Mark[], now: State, lostNow: bigint): Promise<bigint> {
   if (!first.staked && !marks.some((m) => m.staked)) return 0n;
-  const at = await rpc.readAt(marks.map((m) => m.block), [{ to: g.gauge, abi: GAUGE, fn: "rewardGrowthInside", args: [id] }, { to: MULTICALL, abi: CLOCK, fn: "getCurrentBlockTimestamp" }]);
+  const at = await rpc.readAt(marks.map((m) => m.block), [{ to: g.gauge, abi: GAUGE, fn: "rewardGrowthInside", args: [id] }, { to: MULTICALL, abi: CLOCK, fn: "getCurrentBlockTimestamp" }, ...(g.maker ? termReads(place.venue, place.pool, g.gauge, g.maker) : [])]);
   let cur = first, begin = first.staked ? insideOf(from!, place.lower, place.upper)[2] : 0n, staked: [number, number] | undefined, sum = 0n;
-  const referred = (x: bigint) => x - (x * g.referralPpm) / 1_000_000n;
   marks.forEach((m, i) => {
-    const [growth, time] = at[i] as [bigint, bigint];
+    const [growth, time, ...said] = at[i] as [bigint, bigint, ...unknown[]], { penalty, referralPpm } = termsFrom(place.venue, said);
     if (cur.staked) {
       // A gauge has no way to change a staked position, so every change is an unstaking, even when it is staked again in the same block.
-      const early = g.penalty && staked && (g.penalty.blocks ? m.block < staked[0] + g.penalty.blocks : Number(time) < staked[1] + g.penalty.seconds!), x = feesFrom(cur.liquidity, growth, begin);
-      sum += referred(early ? x - (x * g.penalty!.ppm) / 1_000_000n : x);
+      const early = penalty && staked && (penalty.blocks ? m.block < staked[0] + penalty.blocks : Number(time) < staked[1] + penalty.seconds!), x = feesFrom(cur.liquidity, growth, begin);
+      const net = early ? x - (x * penalty!.ppm) / 1_000_000n : x;
+      sum += net - (net * referralPpm) / 1_000_000n;
     }
     if (m.staked) { staked = [m.block, Number(time)]; begin = growth; }
     cur = m;

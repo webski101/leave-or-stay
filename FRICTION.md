@@ -59,3 +59,11 @@ Only problems that really happened, with the command, the error and the fix. Tim
 12. **Coins without a readable symbol.**
     On BNB Chain many symbols are not in plain letters. They came out as `?`, and `in 5 ?` was refused: `"?" is not a coin symbol`.
     Fix: such a coin is called by the start of its address, and addresses can be typed.
+
+13. **A free archive key runs dry with two requests at once.**
+    Alchemy: `Your app has exceeded its compute units per second capacity`. One answer asked for up to 6,600 units, the free plan gives 300 a second.
+    Fix: fewer probes per round in the search for the entry. Four at once work now.
+
+14. **Aero changed its early-unstaking penalty from 7 to 70 to 150 blocks.**
+    Using today's value for old unstakings left out a reward that had been paid (Aero #11053).
+    Fix: read `effectivePenaltyConfig` at the block of the unstaking.

@@ -263,19 +263,25 @@ PancakeSwap v3 on BNB Chain, staked, block 141536386, 7 positions, 0 off by more
 
 | Position | Claims found | Claimed (raw) | Owed now, earned() | Together | The program | Difference |
 |---|---|---|---|---|---|---|
+| aero #9227416 | 0 | 0 | 726638977363706951857 | 726638977363706951857 | 726638977363706951857 | 0.000000% |
+| aero #9640737 | 0 | 0 | 17677701380418841851 | 17677701380418841851 | 17677701380418841851 | 0.000000% |
+| aero #298 | 2 | 1018532774314913 | 82048021060623679 | 83066553834938592 | 83066553834938593 | 0.000000% |
+| aero #11053 | 10 | 30304975859276729804 | 294058945598892267 | 30599034804875622071 | 30599034804875622076 | 0.000000% |
+| aero #9924808 | 0 | 0 | 38986229332387125740 | 38986229332387125740 | 38986229332387125740 | 0.000000% |
+| aero #6884192 | 0 | 0 | 4743072285352770195 | 4743072285352770195 | 4743072285352770195 | 0.000000% |
+| aero #7621937 | 0 | 0 | 396981358384782565361 | 396981358384782565361 | 396981358384782565361 | 0.000000% |
+| aero #9409100 | 2 | 184114358072467339 | 5937583403081066869 | 6121697761153534208 | 6121697761153534208 | 0.000000% |
+| aerodrome-3 #5977157 | 0 | 0 | 1931528917116583918 | 1931528917116583918 | 1931528917116583918 | 0.000000% |
+| aerodrome-3 #2758984 | 0 | 0 | 2126403135899435756 | 2126403135899435756 | 2126403135899435756 | 0.000000% |
+| aerodrome-3 #396117 | 0 | 0 | 386486238715225278581 | 386486238715225278581 | 386486238715225278581 | 0.000000% |
 | aerodrome-1 #47421 | 0 | 0 | 579743003559971756 | 579743003559971756 | 579743003559971756 | 0.000000% |
-| aerodrome-1 #656227 | 0 | 0 | 6400755852891573612 | 6400755852891573612 | 6400755852891573612 | 0.000000% |
 | aerodrome-1 #322516 | 1 | 35359682842657598801 | 205552175492089555233 | 240911858334747154034 | 240911858334747154034 | 0.000000% |
+| aerodrome-1 #656227 | 0 | 0 | 6400755852891573612 | 6400755852891573612 | 6400755852891573612 | 0.000000% |
 | aerodrome-1 #393412 | 0 | 0 | 46330045003299850176 | 46330045003299850176 | 46330045003299850176 | 0.000000% |
-| aero #9640737 | 0 | 0 | 17462456687629255817 | 17462456687629255817 | 17462456687629255817 | 0.000000% |
-| aero #6884192 | 0 | 0 | 4739424003038849336 | 4739424003038849336 | 4739424003038849336 | 0.000000% |
-| aero #7621937 | 0 | 0 | 396654271436757308942 | 396654271436757308942 | 396654271436757308942 | 0.000000% |
-| aero #9227416 | 0 | 0 | 722788662429761852431 | 722788662429761852431 | 722788662429761852431 | 0.000000% |
-| aero #11053 | 10 | 30304975859276729804 | 291719400919014256 | 30596695260195744060 | 30596695260195744065 | 0.000000% |
-| aero #298 | 2 | 1018532774314913 | 82039924000608186 | 83058456774923099 | 83058456774923100 | 0.000000% |
 
 Wrong at first, then fixed:
 - #9640737 was 0.037% too high. It was unstaked and staked again within 150 blocks, and Aero then keeps the reward. The program now applies that rule at every change.
+- That fix broke #11053, by 0.0019%, and a later run found it. It was staked again after 89 blocks, but the penalty time was 7 blocks then, later 70, and is 150 today. A reward that was really paid was left out. The program now reads the rule at the block it is needed for, and a unit test holds this case.
 - #9227416 looked 48% off and #322516 0.37%. The mistake was in the check: it counted claims that the same owner made for other tokens.
 
 Old AERO is worth new AERO only through the official 1:1 migration. Simulated for 1 AERO: 1 new AERO arrives, for 376,068 gas.
@@ -415,8 +421,10 @@ The third number of a bound is the reward counter. For staked positions the wide
 
 The free nodes have too little old state or refuse under load. "Since entry" came back as NOT ENOUGH DATA for all four positions tried (#7754294, #7488927, #3021710, #3022895). With a free Alchemy key all four gave a full answer at HIGH confidence.
 
+That key allows 300 units a second, and one answer used 5,400 to 6,600. With checks running beside it, two answers came back without the comparison. The search for the entry now asks about a third less: 3,700 to 5,400 units, the same changes found on four positions with 2 to 28 changes. Four requests at the same time then all got a full verdict, in 7.9 to 10.4 seconds.
+
 ## Speed
 
 Seven positions, one after the other, from this container: 2.9 to 6.2 seconds. Three at once on 1,000-day-old positions: up to 13.4 seconds. The program gives up at 13.5 seconds of network time.
 
-Step 3, Base, staked and unstaked: 4.3 to 8.4 seconds. BNB Chain with the key: 3.8 to 10.3 seconds. With free nodes only: 10.7 seconds, without the comparison since entry.
+Step 3, Base, staked and unstaked: 4.3 to 8.4 seconds. BNB Chain with the key: 3.1 seconds alone, up to 10.4 with four at once. With free nodes only: 10.7 seconds, without the comparison since entry.

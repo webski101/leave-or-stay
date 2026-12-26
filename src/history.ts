@@ -21,11 +21,14 @@ export async function search(rpc: Rpc, marks: (blocks: number[]) => Promise<stri
   const [a, b] = from < 1 ? [NONE, (await marks([to]))[0]!] : await marks([from, to]) as [string, string];
   let open = a === b && !blurred() ? [] : [{ lo: Math.max(0, from), hi: to, a, b }];
   const found: [number, string][] = [];
+  let first = true;
   while (open.length) {
     if (open.length + found.length > MOST) throw new TooMany(`more than ${MOST} changes`);
     // The rest of the answer needs a few seconds too. Better an answer without the far past than none.
     if (rpc.left() < 500) throw new TooMany("the free nodes were too slow for its whole history");
-    const cuts = Math.min(blurred() && !found.length && open.length === 1 ? 60 : 15, Math.max(1, Math.floor(60 / open.length)));
+    // Many cuts at first, to see every change. After that only the way down to each block is left, and few cuts ask far less of the nodes.
+    const most = !first ? 5 : blurred() ? 60 : 15, cuts = Math.min(most, Math.max(1, Math.floor(60 / open.length)));
+    first = false;
     const plan = open.map((o) => {
       const n = Math.min(cuts, o.hi - o.lo - 1);
       return { ...o, at: Array.from({ length: n }, (_, k) => o.lo + Math.floor(((o.hi - o.lo) * (k + 1)) / (n + 1))) };

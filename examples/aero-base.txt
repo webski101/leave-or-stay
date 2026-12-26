@@ -1,26 +1,25 @@
-STAY: 1.214% ahead of holding ($294.52) since entry
+STAY: 1.215% ahead of holding ($295.08) since entry
 Rule: LEAVE if more than 2% behind holding since entry. Else STAY. (your stop)
 A calculation from chain data, not financial advice.
 
 POSITION  Aero Slipstream on base #9227416, WETH/msETH 0.0332%, staked
-AGAINST HOLDING  +$294.52 (+1.214%) since entry 2026-12-21 15:55:32 UTC
-  position $24,554.68 with all fees and rewards, holding $24,260.16, both at today's price
-  price loss -$3.36, fees none, staked positions leave them to the gauge, rewards +$297.88
+AGAINST HOLDING  +$295.08 (+1.215%) since entry 2026-12-21 15:55:32 UTC
+  position $24,577.20 with all fees and rewards, holding $24,282.13, both at today's price
+  price loss -$3.36, fees none, staked positions leave them to the gauge, rewards +$298.44
 RANGE  in range, price 0.8943989 WETH per msETH
   lower edge 0.89137127 (-0.34%), upper edge 0.89583906 (+0.16%)
-IF YOU LEAVE NOW  $24,554.67 after gas and with the rewards sold, as the two coins
-  10.5721 WETH + 5.61112 msETH, plus fees 0 WETH + 0 msETH ($0)
-  gas $0.0135 (estimated for this position), rewards to sell: 724.717 AERO for $297.88 (AERO>WETH on Aero, WETH>USDC on PancakeSwap)
-  all as USDC: $24,547.33 after gas, 0.03% worse than the pool price (WETH>USDC on Aero, msETH>WETH on Aero, WETH>USDC on Aero)
-LAST 24 HOURS  +$50.73 (+0.209%) against holding: fees $0, rewards +$50.75, price loss -$0.0229
-PROOF  chain 8453, entry block 73390782, read at block 75349792, 2026-12-26 04:45:34 UTC
+IF YOU LEAVE NOW  $24,577.19 after gas and with the rewards sold, as the two coins
+  10.5722 WETH + 5.61112 msETH, plus fees 0 WETH + 0 msETH ($0)
+  gas $0.0135 (estimated for this position), rewards to sell: 726.701 AERO for $298.44 (AERO>WETH on Aero, WETH>USDC on Aero)
+  all as USDC: $24,563.67 after gas, 0.056% worse than the pool price (WETH>USDC on Aero, msETH>WETH on Aero, WETH>USDC on Aero)
+LAST 24 HOURS  +$50.45 (+0.208%) against holding: fees $0, rewards +$50.47, price loss -$0.018
+PROOF  chain 8453, entry block 73390782, read at block 75357323, 2026-12-26 05:10:40 UTC
   RPC mainnet.base.org, base-public.nodies.app
   position manager 0x4857DB576eE0e45F10525eC59527BfD10beeC60b
   factory 0x9CB220581b91b0C83223012FE69688b92aD07a76
   pool 0x34b6D0C67db6ddEb231e6FeE78558B89157C5e7A
   gauge 0x165781eeAeff7658076F0b73A0C44a4D111b3534
   quoter of Aero 0x1dDfeC5058180C207F55BB77D95AcDd0d8227868
-  quoter of PancakeSwap v3 0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997
 CONFIDENCE  HIGH: entry, fees and exit all read from the chain, the contract's own exit, simulated at this block, pays the same, and the gauge owes the same reward
 NOT KNOWN  Coins taken out earlier count as still held. Gas already spent and taxes are not in it. The past says nothing about tomorrow's price.
-NEXT TIME  base aero #9227416 since 2026-12-26 04:45:34 stop 2%
+NEXT TIME  base aero #9227416 since 2026-12-26 05:10:40 stop 2%

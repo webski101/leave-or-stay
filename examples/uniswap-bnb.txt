@@ -1,23 +1,25 @@
-NOT ENOUGH DATA: against holding is unknown: the free nodes were too slow or too busy for its history. Try again, or add "since" with a recent time
+STAY: 0.363% ahead of holding ($9.22) since entry
 Rule: LEAVE if more than 2% behind holding since entry. Else STAY. (your stop)
 A calculation from chain data, not financial advice.
 
 POSITION  Uniswap v3 on bnb #3021710, ZEC/WBNB 0.3%
-AGAINST HOLDING  unknown: the free nodes were too slow or too busy for its history. Try again, or add "since" with a recent time
-RANGE  in range, price 1.7295364 WBNB per ZEC
-  lower edge 1.2116589 (-29.94%), upper edge 7.5074751 (+334.07%)
-IF YOU LEAVE NOW  $2,561.15 after gas, as the two coins
-  2.43205 ZEC + 1.31845 WBNB, plus fees 0.00595629 ZEC + 0.0098322 WBNB ($9.30)
-  gas $0.005128 (estimated for this position), rewards to sell: none, no price impact
-  all as USDC: $2,554.89 after gas, 0.244% worse than the pool price (ZEC>USDT on PancakeSwap, USDT>USDC on PancakeSwap, WBNB>USDT on PancakeSwap, USDT>USDC on Uniswap)
-LAST 24 HOURS  +$1.38 (+0.054%) against holding: fees +$1.40, rewards $0, price loss -$0.022
-PROOF  chain 56, read at block 141541257, 2026-12-26 05:04:11 UTC
-  RPC bnb-mainnet.g.alchemy.com, bsc-mainnet.public.blastapi.io, bsc-rpc.publicnode.com
+AGAINST HOLDING  +$9.22 (+0.363%) since entry 2026-12-22 22:41:49 UTC
+  position $2,550.79 with all fees, holding $2,541.57, both at today's price
+  price loss -$0.0644, fees +$9.28, rewards none, Uniswap v3 pays none
+RANGE  in range, price 1.7245153 WBNB per ZEC
+  lower edge 1.2116589 (-29.74%), upper edge 7.5074751 (+335.34%)
+IF YOU LEAVE NOW  $2,550.78 after gas, as the two coins
+  2.43885 ZEC + 1.3067 WBNB, plus fees 0.00597335 ZEC + 0.0098322 WBNB ($9.28)
+  gas $0.005119 (estimated for this position), rewards to sell: none, no price impact
+  all as USDC: $2,541.90 after gas, 0.348% worse than the pool price (ZEC>USDT on Uniswap, USDT>USDC on PancakeSwap, WBNB>USDT on PancakeSwap, USDT>USDC on Uniswap)
+LAST 24 HOURS  +$1.33 (+0.052%) against holding: fees +$1.40, rewards $0, price loss -$0.0759
+PROOF  chain 56, entry block 140914592, read at block 141542120, 2026-12-26 05:10:39 UTC
+  RPC bsc-mainnet.public.blastapi.io, bnb-mainnet.g.alchemy.com
   position manager 0x7b8A01B39D58278b5DE7e48c8449c9f4F5170613
   factory 0xdB1d10011AD0Ff90774D0C6Bb92e5C5c8b4461F7
   pool 0xC470d90d71c824eFb51aF83B8C1E1858dd2E415B
-  quoter of PancakeSwap v3 0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997
   quoter of Uniswap v3 0x78D78E420Da98ad378D7799bE8f4AF69033EB077
-CONFIDENCE  LOW: the comparison with holding is missing
+  quoter of PancakeSwap v3 0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997
+CONFIDENCE  HIGH: entry, fees and exit all read from the chain, the contract's own exit, simulated at this block, pays the same
 NOT KNOWN  Coins taken out earlier count as still held. Gas already spent and taxes are not in it. The past says nothing about tomorrow's price.
-NEXT TIME  bnb uniswap #3021710 since 2026-12-26 05:04:11 stop 2%
+NEXT TIME  bnb uniswap #3021710 since 2026-12-26 05:10:39 stop 2%

@@ -1,6 +1,6 @@
 {
  "verdict": "LEAVE",
- "headline": "7.944% behind holding ($66.67) since entry",
+ "headline": "8.172% behind holding ($68.48) since entry",
  "rule": "LEAVE if more than 2% behind holding since entry, or if it earns nothing now (out of range, or staked without rewards) and not ahead of holding in the last 24 hours. Else STAY. (default, \"stop N%\" sets your own)",
  "unit": "USD",
  "position": {
@@ -37,22 +37,22 @@
   "block": 45967245
  },
  "against_holding": {
-  "value": -66.67,
-  "percent": -7.944,
-  "price_loss": -225.59,
+  "value": -68.48,
+  "percent": -8.172,
+  "price_loss": -227.22,
   "fees": 0,
-  "rewards": 158.91,
-  "holding": 839.32,
-  "position": 772.64,
+  "rewards": 158.74,
+  "holding": 838.04,
+  "position": 769.56,
   "taken_out_earlier": 0
  },
  "range": {
   "in_range": false,
-  "price": 0.15791044,
+  "price": 0.15716045,
   "lower": 0.25988138,
   "upper": 0.26513107,
-  "to_lower_percent": 64.58,
-  "to_upper_percent": 67.9,
+  "to_lower_percent": 65.36,
+  "to_upper_percent": 68.7,
   "price_unit": "USDC per OPG",
   "ticks": [
    289600,
@@ -61,16 +61,16 @@
  },
  "exit": {
   "asked_for": "both coins",
-  "coins_value": 613.73,
+  "coins_value": 610.81,
   "of_which_fees": 0,
-  "rewards_sold": 158.91,
+  "rewards_sold": 158.74,
   "rewards_route": "AERO(old) migrated 1:1 to AERO, AERO>WETH on Aero, WETH>USDC on PancakeSwap",
   "gas": 0.0128,
   "gas_how": "estimated for this position",
-  "net": 772.63,
+  "net": 769.54,
   "to_usdc": {
-   "net": 646.43,
-   "price_impact_and_fee_percent": 20.563,
+   "net": 646.25,
+   "price_impact_and_fee_percent": 20.184,
    "route": "OPG>USDC on Uniswap"
   }
  },
@@ -86,8 +86,8 @@
   "chain_id": 8453,
   "entry_block": 45967245,
   "since_block": null,
-  "block": 75349878,
-  "time": "2026-12-26 04:45:51 UTC",
+  "block": 75357458,
+  "time": "2026-12-26 05:11:07 UTC",
   "rpc": [
    "mainnet.base.org",
    "base-public.nodies.app"
@@ -105,11 +105,11 @@
  },
  "confidence": {
   "level": "LOW",
-  "why": "selling moves the price: 20.563% less than the pool price says"
+  "why": "selling moves the price: 20.184% less than the pool price says"
  },
  "not_known": [
   "Coins taken out earlier count as still held. Gas already spent and taxes are not in it. The past says nothing about tomorrow's price."
  ],
- "next_request": "base aerodrome-3 #396117 since 2026-12-26 04:45:51 json",
+ "next_request": "base aerodrome-3 #396117 since 2026-12-26 05:11:07 json",
  "note": "A calculation from chain data, not financial advice."
 }

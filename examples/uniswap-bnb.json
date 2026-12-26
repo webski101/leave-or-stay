@@ -1,6 +1,6 @@
 {
  "verdict": "STAY",
- "headline": "0.363% ahead of holding ($9.27) since entry",
+ "headline": "0.363% ahead of holding ($9.22) since entry",
  "rule": "LEAVE if more than 2% behind holding since entry. Else STAY. (your stop)",
  "unit": "USD",
  "position": {
@@ -16,13 +16,13 @@
    {
     "symbol": "ZEC",
     "address": "0x1Ba42e5193dfA8B03D15dd1B86a3113bbBEF8Eeb",
-    "amount": "2.43204521709136248",
-    "fees_uncollected": "0.005956292843360163"
+    "amount": "2.438848769068110865",
+    "fees_uncollected": "0.005973352903482401"
    },
    {
     "symbol": "WBNB",
     "address": "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c",
-    "amount": "1.318453267105607375",
+    "amount": "1.30670336934922373",
     "fees_uncollected": "0.009832199134430485"
    }
   ]
@@ -33,22 +33,22 @@
   "block": 140914592
  },
  "against_holding": {
-  "value": 9.27,
+  "value": 9.22,
   "percent": 0.363,
-  "price_loss": -0.0275,
-  "fees": 9.3,
+  "price_loss": -0.0644,
+  "fees": 9.28,
   "rewards": 0,
-  "holding": 2552.36,
-  "position": 2561.63,
+  "holding": 2541.76,
+  "position": 2550.98,
   "taken_out_earlier": 0
  },
  "range": {
   "in_range": true,
-  "price": 1.7295364,
+  "price": 1.7245153,
   "lower": 1.2116589,
   "upper": 7.5074751,
-  "to_lower_percent": -29.94,
-  "to_upper_percent": 334.07,
+  "to_lower_percent": -29.74,
+  "to_upper_percent": 335.34,
   "price_unit": "WBNB per ZEC",
   "ticks": [
    1920,
@@ -57,44 +57,43 @@
  },
  "exit": {
   "asked_for": "both coins",
-  "coins_value": 2561.63,
-  "of_which_fees": 9.3,
+  "coins_value": 2550.98,
+  "of_which_fees": 9.28,
   "rewards_sold": 0,
   "rewards_route": "nothing to sell",
-  "gas": 0.005129,
+  "gas": 0.005119,
   "gas_how": "estimated for this position",
-  "net": 2561.63,
+  "net": 2550.98,
   "to_usdc": {
-   "net": 2554.53,
-   "price_impact_and_fee_percent": 0.276,
-   "route": "ZEC>USDT on PancakeSwap, USDT>USDC on PancakeSwap, WBNB>USDT on PancakeSwap, USDT>USDC on Uniswap"
+   "net": 2541.94,
+   "price_impact_and_fee_percent": 0.353,
+   "route": "ZEC>USDT on Uniswap, USDT>USDC on PancakeSwap, WBNB>USDT on PancakeSwap, USDT>USDC on Uniswap"
   }
  },
  "last_24h": {
   "hours": 24,
   "fees": 1.4,
-  "price_loss": -0.0254,
+  "price_loss": -0.0759,
   "rewards": 0,
-  "net": 1.37,
-  "percent": 0.054
+  "net": 1.33,
+  "percent": 0.052
  },
  "proof": {
   "chain_id": 56,
   "entry_block": 140914592,
   "since_block": null,
-  "block": 141541279,
-  "time": "2026-12-26 05:04:21 UTC",
+  "block": 141542132,
+  "time": "2026-12-26 05:10:44 UTC",
   "rpc": [
    "bnb-mainnet.g.alchemy.com",
-   "bsc-mainnet.public.blastapi.io",
-   "bsc-rpc.publicnode.com"
+   "bsc-mainnet.public.blastapi.io"
   ],
   "contracts": {
    "position_manager": "0x7b8A01B39D58278b5DE7e48c8449c9f4F5170613",
    "factory": "0xdB1d10011AD0Ff90774D0C6Bb92e5C5c8b4461F7",
    "pool": "0xC470d90d71c824eFb51aF83B8C1E1858dd2E415B",
-   "quoter of PancakeSwap v3": "0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997",
-   "quoter of Uniswap v3": "0x78D78E420Da98ad378D7799bE8f4AF69033EB077"
+   "quoter of Uniswap v3": "0x78D78E420Da98ad378D7799bE8f4AF69033EB077",
+   "quoter of PancakeSwap v3": "0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997"
   },
   "checked_by_simulation": "the contract's own exit, simulated at this block, pays the same"
  },
@@ -105,6 +104,6 @@
  "not_known": [
   "Coins taken out earlier count as still held. Gas already spent and taxes are not in it. The past says nothing about tomorrow's price."
  ],
- "next_request": "bnb uniswap #3021710 since 2026-12-26 05:04:21 stop 2% json",
+ "next_request": "bnb uniswap #3021710 since 2026-12-26 05:10:44 stop 2% json",
  "note": "A calculation from chain data, not financial advice."
 }

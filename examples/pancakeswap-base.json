@@ -1,6 +1,6 @@
 {
  "verdict": "LEAVE",
- "headline": "16.731% behind holding ($27.02) since entry",
+ "headline": "16.701% behind holding ($26.98) since entry",
  "rule": "LEAVE if more than 2% behind holding since entry, or if out of range and not ahead of holding in the last 24 hours. Else STAY. (default, \"stop N%\" sets your own)",
  "unit": "USD",
  "position": {
@@ -37,22 +37,22 @@
   "block": 36882410
  },
  "against_holding": {
-  "value": -27.02,
-  "percent": -16.731,
-  "price_loss": -51.93,
+  "value": -26.98,
+  "percent": -16.701,
+  "price_loss": -51.92,
   "fees": 5.13,
-  "rewards": 19.79,
-  "holding": 161.49,
-  "position": 134.47,
+  "rewards": 19.8,
+  "holding": 161.57,
+  "position": 134.59,
   "taken_out_earlier": 6.83
  },
  "range": {
   "in_range": false,
-  "price": 0.00064153342,
+  "price": 0.00064118854,
   "lower": 0.00012534339,
   "upper": 0.00050134166,
-  "to_lower_percent": -80.46,
-  "to_upper_percent": -21.85,
+  "to_lower_percent": -80.45,
+  "to_upper_percent": -21.81,
   "price_unit": "WETH per USDT",
   "ticks": [
    -200338,
@@ -61,16 +61,16 @@
  },
  "exit": {
   "asked_for": "USDC",
-  "coins_value": 110.39,
-  "of_which_fees": 0.8308,
-  "rewards_sold": 17.26,
+  "coins_value": 110.49,
+  "of_which_fees": 0.8313,
+  "rewards_sold": 17.27,
   "rewards_route": "CAKE>USDC on PancakeSwap",
-  "gas": 0.005927,
+  "gas": 0.005945,
   "gas_how": "estimated for this position",
-  "net": 127.64,
+  "net": 127.75,
   "to_usdc": {
-   "net": 127.68,
-   "price_impact_and_fee_percent": -0.042,
+   "net": 127.74,
+   "price_impact_and_fee_percent": 0.004,
    "route": "WETH>USDC on PancakeSwap, USDT>USDC on PancakeSwap"
   }
  },
@@ -86,8 +86,8 @@
   "chain_id": 8453,
   "entry_block": 36882410,
   "since_block": null,
-  "block": 75349879,
-  "time": "2026-12-26 04:45:51 UTC",
+  "block": 75357406,
+  "time": "2026-12-26 05:10:56 UTC",
   "rpc": [
    "mainnet.base.org",
    "base-public.nodies.app",
@@ -109,6 +109,6 @@
  "not_known": [
   "Coins taken out earlier count as still held. Gas already spent and taxes are not in it. The past says nothing about tomorrow's price."
  ],
- "next_request": "base pancakeswap #699863 since 2026-12-26 04:45:51 exit to USDC json",
+ "next_request": "base pancakeswap #699863 since 2026-12-26 05:10:56 exit to USDC json",
  "note": "A calculation from chain data, not financial advice."
 }

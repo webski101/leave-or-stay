@@ -1,6 +1,6 @@
 {
  "verdict": "STAY",
- "headline": "1.214% ahead of holding ($294.57) since entry",
+ "headline": "1.215% ahead of holding ($295.11) since entry",
  "rule": "LEAVE if more than 2% behind holding since entry. Else STAY. (your stop)",
  "unit": "USD",
  "position": {
@@ -14,19 +14,19 @@
   "reward": {
    "symbol": "AERO",
    "address": "0x3f5bF3EdAc59d650D8fDf9657a71F2f904A3a4Ee",
-   "uncollected": "724.722570479281950218"
+   "uncollected": "726.70583213150370296"
   },
   "coins": [
    {
     "symbol": "WETH",
     "address": "0x4200000000000000000000000000000000000006",
-    "amount": "10.57214948999303039",
+    "amount": "10.572152440808012977",
     "fees_uncollected": "0"
    },
    {
     "symbol": "msETH",
     "address": "0x7Ba6F01772924a82D9626c126347A28299E98c98",
-    "amount": "5.611124392522412002",
+    "amount": "5.611121093306600646",
     "fees_uncollected": "0"
    }
   ]
@@ -37,13 +37,13 @@
   "block": 73390782
  },
  "against_holding": {
-  "value": 294.57,
-  "percent": 1.214,
+  "value": 295.11,
+  "percent": 1.215,
   "price_loss": -3.36,
   "fees": 0,
-  "rewards": 297.93,
-  "holding": 24260.16,
-  "position": 24554.72,
+  "rewards": 298.48,
+  "holding": 24282.13,
+  "position": 24577.24,
   "taken_out_earlier": 0
  },
  "range": {
@@ -61,33 +61,33 @@
  },
  "exit": {
   "asked_for": "both coins",
-  "coins_value": 24256.8,
+  "coins_value": 24278.77,
   "of_which_fees": 0,
-  "rewards_sold": 297.93,
+  "rewards_sold": 298.48,
   "rewards_route": "AERO>WETH on Aero, WETH>USDC on PancakeSwap",
-  "gas": 0.0131,
+  "gas": 0.0133,
   "gas_how": "estimated for this position",
-  "net": 24554.71,
+  "net": 24577.23,
   "to_usdc": {
-   "net": 24547.34,
-   "price_impact_and_fee_percent": 0.03,
+   "net": 24564.4,
+   "price_impact_and_fee_percent": 0.053,
    "route": "WETH>USDC on Aero, msETH>WETH on Aero, WETH>USDC on Aero"
   }
  },
  "last_24h": {
   "hours": 24,
   "fees": 0,
-  "price_loss": -0.0229,
-  "rewards": 50.76,
-  "net": 50.74,
-  "percent": 0.209
+  "price_loss": -0.018,
+  "rewards": 50.47,
+  "net": 50.45,
+  "percent": 0.208
  },
  "proof": {
   "chain_id": 8453,
   "entry_block": 73390782,
   "since_block": null,
-  "block": 75349812,
-  "time": "2026-12-26 04:45:38 UTC",
+  "block": 75357344,
+  "time": "2026-12-26 05:10:44 UTC",
   "rpc": [
    "mainnet.base.org",
    "base-public.nodies.app"
@@ -109,6 +109,6 @@
  "not_known": [
   "Coins taken out earlier count as still held. Gas already spent and taxes are not in it. The past says nothing about tomorrow's price."
  ],
- "next_request": "base aero #9227416 since 2026-12-26 04:45:38 stop 2% json",
+ "next_request": "base aero #9227416 since 2026-12-26 05:10:44 stop 2% json",
  "note": "A calculation from chain data, not financial advice."
 }

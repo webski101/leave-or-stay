@@ -66,17 +66,20 @@ export function uncollected(s: State, lower: number, upper: number, given = fals
 
 /** Leaving a gauge within this time after staking costs this share of the reward. */
 export interface Penalty { blocks?: number; seconds?: number; ppm: bigint }
-export interface Gauge { gauge: Hex; voter: Hex; penalty?: Penalty; referralPpm: bigint }
+export interface Gauge { gauge: Hex; voter: Hex; /** Its factory. */ maker?: Hex; penalty?: Penalty; referralPpm: bigint }
 export async function gaugeOf(rpc: Rpc, venue: Venue, pool: Hex, block: number): Promise<Gauge | undefined> {
   if (venue.farm) return { gauge: venue.farm, voter: venue.farm, referralPpm: 0n };
   if (venue.kind !== "slipstream") return undefined;
   const [gauge] = (await rpc.read(block, [{ to: pool, abi: poolAbi(venue), fn: "gauge" }])) as [Hex | undefined];
   if (!gauge || BigInt(gauge) === 0n) return undefined;
   const [voter, maker] = (await rpc.read(block, [{ to: gauge, abi: GAUGE, fn: "voter" }, { to: gauge, abi: GAUGE, fn: "gaugeFactory" }])) as [Hex, Hex];
-  if (venue.aero) {
-    const [p, ref] = await rpc.read(block, [{ to: maker, abi: AERO_GAUGE, fn: "effectivePenaltyConfig", args: [gauge] }, { to: maker, abi: AERO_GAUGE, fn: "referralConfig", args: [gauge] }]);
-    return { gauge, voter, ...(p && p[0] > 0n && p[1] > 0n ? { penalty: { blocks: Number(p[0]), ppm: p[1] } } : {}), referralPpm: ref && BigInt(ref[0]) !== 0n ? ref[1] : 0n };
-  }
-  const [rate, least] = await rpc.read(block, [{ to: maker, abi: GAUGE, fn: "penaltyRate" }, { to: maker, abi: GAUGE, fn: "minStakeTimes", args: [pool] }]); // only the third contracts have it
-  return { gauge, voter, ...(rate > 0n && least > 0n ? { penalty: { seconds: Number(least), ppm: rate * 100n } } : {}), referralPpm: 0n };
+  return { gauge, voter, maker, ...termsFrom(venue, await rpc.read(block, termReads(venue, pool, gauge, maker))) };
+}
+/** What the gauge keeps back is set by its factory and was changed before: Aero went from 7 blocks to 70 to 150. So it is read at the block it is needed for. Always two reads. */
+export const termReads = (venue: Venue, pool: Hex, gauge: Hex, maker: Hex): Read[] => venue.aero
+  ? [{ to: maker, abi: AERO_GAUGE, fn: "effectivePenaltyConfig", args: [gauge] }, { to: maker, abi: AERO_GAUGE, fn: "referralConfig", args: [gauge] }]
+  : [{ to: maker, abi: GAUGE, fn: "penaltyRate" }, { to: maker, abi: GAUGE, fn: "minStakeTimes", args: [pool] }]; // only the third contracts have it
+export function termsFrom(venue: Venue, [a, b]: any[]): Pick<Gauge, "penalty" | "referralPpm"> {
+  if (venue.aero) return { ...(a && a[0] > 0n && a[1] > 0n ? { penalty: { blocks: Number(a[0]), ppm: a[1] } } : {}), referralPpm: b && BigInt(b[0]) !== 0n ? b[1] : 0n };
+  return { ...(a > 0n && b > 0n ? { penalty: { seconds: Number(b), ppm: a * 100n } } : {}), referralPpm: 0n };
 }

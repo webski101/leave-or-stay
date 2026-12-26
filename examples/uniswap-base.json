@@ -1,6 +1,6 @@
 {
  "verdict": "STAY",
- "headline": "5.305% ahead of holding ($887.79) since entry",
+ "headline": "5.257% ahead of holding ($880.25) since entry",
  "rule": "LEAVE if more than 2% behind holding since entry. Else STAY. (your stop)",
  "unit": "USD",
  "position": {
@@ -16,14 +16,14 @@
    {
     "symbol": "WETH",
     "address": "0x4200000000000000000000000000000000000006",
-    "amount": "0.29813215557650824",
-    "fees_uncollected": "0.005774107470019887"
+    "amount": "0.295475924491100355",
+    "fees_uncollected": "0.005774356144106088"
    },
    {
     "symbol": "USDC",
     "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-    "amount": "71.587065",
-    "fees_uncollected": "9.250736"
+    "amount": "75.721626",
+    "fees_uncollected": "9.26149"
    }
   ]
  },
@@ -33,22 +33,22 @@
   "block": 60052362
  },
  "against_holding": {
-  "value": 887.79,
-  "percent": 5.305,
-  "price_loss": 629.52,
-  "fees": 258.27,
+  "value": 880.25,
+  "percent": 5.257,
+  "price_loss": 621.86,
+  "fees": 258.38,
   "rewards": 0,
-  "holding": 16735.49,
-  "position": 17623.28,
-  "taken_out_earlier": 17069.61
+  "holding": 16743.57,
+  "position": 17623.81,
+  "taken_out_earlier": 17069.7
  },
  "range": {
   "in_range": true,
-  "price": 1555.8471,
+  "price": 1557.2562,
   "lower": 1531.5506,
   "upper": 1726.8081,
-  "to_lower_percent": -1.56,
-  "to_upper_percent": 10.99,
+  "to_lower_percent": -1.65,
+  "to_upper_percent": 10.89,
   "price_unit": "USDC per WETH",
   "ticks": [
    -202980,
@@ -57,44 +57,43 @@
  },
  "exit": {
   "asked_for": "both coins",
-  "coins_value": 553.67,
-  "of_which_fees": 18.23,
+  "coins_value": 554.11,
+  "of_which_fees": 18.25,
   "rewards_sold": 0,
   "rewards_route": "nothing to sell",
-  "gas": 0.002081,
+  "gas": 0.002085,
   "gas_how": "estimated for this position",
-  "net": 553.67,
+  "net": 554.1,
   "to_usdc": {
-   "net": 553.74,
-   "price_impact_and_fee_percent": -0.016,
-   "route": "WETH>USDC on PancakeSwap"
+   "net": 553.92,
+   "price_impact_and_fee_percent": 0.039,
+   "route": "WETH>USDC on Aero"
   }
  },
  "last_24h": {
   "hours": 24,
   "fees": 1.68,
-  "price_loss": -0.0471,
+  "price_loss": -0.0519,
   "rewards": 0,
   "net": 1.63,
-  "percent": 0.305
+  "percent": 0.303
  },
  "proof": {
   "chain_id": 8453,
   "entry_block": 60052362,
   "since_block": null,
-  "block": 75349821,
-  "time": "2026-12-26 04:45:39 UTC",
+  "block": 75357305,
+  "time": "2026-12-26 05:10:36 UTC",
   "rpc": [
-   "base-public.nodies.app",
    "mainnet.base.org",
-   "base-mainnet.public.blastapi.io",
-   "base-rpc.publicnode.com"
+   "base-public.nodies.app",
+   "base-mainnet.public.blastapi.io"
   ],
   "contracts": {
    "position_manager": "0x03a520b32C04BF3bEEf7BEb72E919cf822Ed34f1",
    "factory": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
    "pool": "0x6c561B446416E1A00E8E93E221854d6eA4171372",
-   "quoter of PancakeSwap v3": "0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997"
+   "quoter of Aero": "0x1dDfeC5058180C207F55BB77D95AcDd0d8227868"
   },
   "checked_by_simulation": "the contract's own exit, simulated at this block, pays the same"
  },
@@ -105,6 +104,6 @@
  "not_known": [
   "Coins taken out earlier count as still held. Gas already spent and taxes are not in it. The past says nothing about tomorrow's price."
  ],
- "next_request": "base uniswap #6631522 since 2026-12-26 04:45:39 stop 2% json",
+ "next_request": "base uniswap #6631522 since 2026-12-26 05:10:36 stop 2% json",
  "note": "A calculation from chain data, not financial advice."
 }
