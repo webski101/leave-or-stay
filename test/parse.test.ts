@@ -32,4 +32,11 @@ for (const [text, why] of bad) test(`refused with a reason: ${JSON.stringify(tex
     return true;
   });
 });
-test("what is not built is called unsupported", () => { for (const x of ["bsc uniswap #5", "ethereum uniswap #5", "base aerodrome #5", "base pancakeswap #5", "base uniswap v4 #5"]) assert.throws(() => parse(x, NOW), Unsupported); });
+test("what is not built is called unsupported", () => { for (const x of ["ethereum uniswap #5", "base uniswap v4 #5", "bnb aerodrome #5", "bnb aero #5"]) assert.throws(() => parse(x, NOW), Unsupported, x); });
+test("every exchange under the names people use", () => {
+  const cases: [string, string, string][] = [
+    ["base uniswap #5", "base", "uniswap"], ["base aerodrome #5", "base", "aerodrome"], ["base slipstream #5", "base", "aerodrome"], ["base aerodrome-2 #5", "base", "aerodrome-2"], ["base aero #5", "base", "aero"],
+    ["base pancakeswap #5", "base", "pancakeswap"], ["base pcs #5", "base", "pancakeswap"], ["bsc pancake #5", "bnb", "pancakeswap"], ["BNBChain Uniswap #5", "bnb", "uniswap"],
+  ];
+  for (const [text, chain, venue] of cases) { const r = parse(text, NOW) as { chain: string; venue?: string }; assert.deepEqual([r.chain, r.venue], [chain, venue], text); }
+});

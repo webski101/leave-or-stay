@@ -49,6 +49,8 @@ export class Rpc {
     this.nodes = (own?.startsWith("https://") ? [{ url: own, batch: 10 }, ...chain.rpcs] : chain.rpcs).map((r, rank) => ({ receipts: false, ...r, rank, host: new URL(r.url).host, rest: 0, strikes: 0 }));
   }
   left() { return this.end - Date.now(); }
+  /** The same nodes, but giving up this much earlier, so that a slow search cannot eat the time of everything else. */
+  early(ms: number): Rpc { return Object.create(this, { end: { value: this.end - ms } }) as Rpc; }
 
   /** Answers in the order of the questions. Throws when one of them gets no answer from any node. */
   async many(asks: Ask[]): Promise<Got[]> {

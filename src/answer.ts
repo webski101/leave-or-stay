@@ -57,8 +57,9 @@ export function rawOf(text: string, coin: { decimals: number; symbol: string }):
 const num = (e12: bigint) => { const x = Number(e12) / 1e12, a = Math.abs(x); return Number(x.toFixed(a >= 1 ? 2 : a >= 0.01 ? 4 : 6)); };
 const pct = (part: bigint, whole: bigint) => (whole > 0n ? Number((Number((part * 100_000_000n) / whole) / 1e6).toFixed(3)) : null);
 
-export async function answer(req: Request): Promise<Answer> {
-  const chain = CHAINS[req.chain], rpc = new Rpc(chain);
+/** `budget`: milliseconds for the network. Only the checks in scripts/ use more than the shop does. */
+export async function answer(req: Request, budget?: number): Promise<Answer> {
+  const chain = CHAINS[req.chain], rpc = new Rpc(chain, budget);
   const latest = Number(await rpc.one("eth_blockNumber", []));
   const now = latest - 5; // a few blocks back, so that every node has it
   return req.kind === "id" ? byId(req, chain, rpc, now) : byPool(req, chain, rpc, now);
@@ -243,11 +244,12 @@ async function byId(req: ById, chain: Chain, rpc: Rpc, block: number): Promise<A
   const staked = gauge !== undefined && same(owner, gauge.gauge), place: Place = { venue, pool, lower, upper, ...(gauge ? { gauge: gauge.gauge, voter: gauge.voter } : {}) };
   const chef = venue.farm !== undefined, given = staked && !chef;
   if (staked && (chef ? !(await farmer(rpc, venue, req.id, block)) : await stranded(rpc, venue, gauge, req.id, block))) throw new BadRequest(`#${req.id} lies in the staking contract ${gauge.gauge}, but was sent there by a plain transfer instead of being staked. The contract does not know whose it is, so it earns nothing and I see no way to take it out.`);
-  const history = new History(rpc, venue, req.id, chef ? undefined : gauge?.gauge);
-  const states = (b: number) => stateOf(rpc, place, req.id, b);
+  const past = rpc.early(3500), history = new History(past, venue, req.id, chef ? undefined : gauge?.gauge);
+  const states = (b: number, r = rpc) => stateOf(r, place, req.id, b);
   const reason = (e: unknown) => {
     if (e instanceof NoArchive) return "no free node has the old chain state for it";
     if (e instanceof TooMany) return `I could not follow the position back to its entry (${e.message}). Add "since" with a recent time`;
+    if (e instanceof RpcDown) return "the free nodes were too slow or too busy for its history. Try again, or add \"since\" with a recent time";
     if (e instanceof Gap) return e.message;
     throw e;
   };
@@ -272,12 +274,12 @@ async function byId(req: ById, chain: Chain, rpc: Rpc, block: number): Promise<A
 
   /** The comparison since the end of a block, or since the beginning when there was nothing yet. */
   const since = async (from: number, moves: Promise<{ marks: Mark[]; flows: Flow[] }>): Promise<{ window: Window; block: number; begun: boolean }> => {
-    const cake = chef ? Promise.all([harvested(rpc, venue, req.id, from, block), from > 0 ? harvestAt(rpc, venue, req.id, [from]).then(([x]) => x!) : 0n]) : undefined;
+    const cake = chef ? Promise.all([harvested(past, venue, req.id, from, block), from > 0 ? harvestAt(past, venue, req.id, [from]).then(([x]) => x!) : 0n]) : undefined;
     cake?.catch(() => {});
-    const [start, mark, all] = await Promise.all([from > 0 ? states(from).catch((e) => { if (e instanceof BadRequest) return undefined; throw e; }) : undefined, history.at(from), moves]);
+    const [start, mark, all] = await Promise.all([from > 0 ? states(from, past).catch((e) => { if (e instanceof BadRequest) return undefined; throw e; }) : undefined, history.at(from), moves]);
     const list = all.flows.filter((f) => f.block > from), had = start?.stored;
     if (list.reduce((s, f) => s + (f.kind === "in" ? f.liquidity : f.kind === "out" ? -f.liquidity : 0n), had?.liquidity ?? 0n) !== liquidity) throw new Gap("the logs I found do not add up to the liquidity of now");
-    const earned = cake ? await cake.then(([paid, owed]) => paid + reward.now - owed) : gauge ? await rewardBetween(rpc, place, gauge, req.id, mark, start, all.marks.filter((m) => m.block > from), now, reward.lost) : 0n;
+    const earned = cake ? await cake.then(([paid, owed]) => paid + reward.now - owed) : gauge ? await rewardBetween(past, place, gauge, req.id, mark, start, all.marks.filter((m) => m.block > from), now, reward.lost) : 0n;
     const window = windowOf(had ? amountsFor(had.liquidity, start!.sqrt, lower, upper) : [0n, 0n], had ? uncollected(start!, lower, upper, mark.staked && !chef) : [0n, 0n], list, principalNow, feesNow, earned);
     return { window, block: had ? from : (list[0]?.block ?? from), begun: !had };
   };

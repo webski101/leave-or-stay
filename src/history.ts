@@ -24,7 +24,7 @@ export async function search(rpc: Rpc, marks: (blocks: number[]) => Promise<stri
   while (open.length) {
     if (open.length + found.length > MOST) throw new TooMany(`more than ${MOST} changes`);
     // The rest of the answer needs a few seconds too. Better an answer without the far past than none.
-    if (rpc.left() < 4000) throw new TooMany("the free nodes were too slow for its whole history");
+    if (rpc.left() < 500) throw new TooMany("the free nodes were too slow for its whole history");
     const cuts = Math.min(blurred() && !found.length && open.length === 1 ? 60 : 15, Math.max(1, Math.floor(60 / open.length)));
     const plan = open.map((o) => {
       const n = Math.min(cuts, o.hi - o.lo - 1);
