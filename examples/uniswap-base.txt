@@ -1,0 +1,24 @@
+STAY: 4.814% ahead of holding ($809.68) since entry
+Rule: LEAVE if more than 2% behind holding since entry. Else STAY. (your stop)
+A calculation from chain data, not financial advice.
+
+POSITION  Uniswap v3 on base #6631522, WETH/USDC 0.3%
+AGAINST HOLDING  +$809.68 (+4.814%) since entry 2026-11-20 18:54:08 UTC
+  position $17,628.38 with all fees ($17,070.60 of it taken out earlier), holding $16,818.70, both at today's price
+  price gain +$550.44, fees +$259.24, rewards: none, Uniswap v3 pays none
+RANGE  in range, price 1570.3696 USDC per WETH
+  lower edge 1531.5506 (-2.47%), upper edge 1726.8081 (+9.96%)
+IF YOU LEAVE NOW  $557.78 after gas, as the two coins
+  0.270928 WETH + 114.109 USDC, plus fees 0.00570566 WETH + 9.25037 USDC ($18.21)
+  gas $0.002102 (estimated for this position), rewards to sell: none, no price impact
+  all as USDC: $557.82 after gas, 0.012% better than the pool price (WETH>USDC 0.01%)
+LAST 24 HOURS  +$1.52 (+0.281%) against holding: earned +$1.59, price loss -$0.0668
+PROOF  chain 8453, entry block 60052362, read at block 75326986, 2026-12-26 03:29:32 UTC
+  RPC mainnet.base.org, base-public.nodies.app, base-mainnet.public.blastapi.io
+  position manager 0x03a520b32C04BF3bEEf7BEb72E919cf822Ed34f1
+  factory 0x33128a8fC17869897dcE68Ed026d694621f6FDfD
+  pool 0x6c561B446416E1A00E8E93E221854d6eA4171372
+  quoter 0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a
+CONFIDENCE  HIGH: entry, fees and exit all read from the chain, the contract's own exit, simulated at this block, pays the same
+NOT KNOWN  Coins taken out earlier count as still held. Gas already spent and taxes are not in it. The past says nothing about tomorrow's price.
+NEXT TIME  base uniswap #6631522 since 2026-12-26 03:29:32 stop 2%

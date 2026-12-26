@@ -20,8 +20,12 @@ Only problems that really happened, with the command, the error and the fix. Tim
 3. **Public nodes limit `eth_getLogs` too much to read a position's history.**
    `base-rpc.publicnode.com` -> `exceed maximum block range: 50000` (under 3 hours of Base);
    `base.drpc.org` -> `ranges over 100 blocks are not supported on free plan`.
-   Planned fix: find the entry block by searching archive state for the token ID, then read logs of single blocks only.
+   Fix: find the entry block by searching archive state for the token ID, then read logs of single blocks only.
 
 4. **Aero's addresses are not where one looks first.**
    `https://docs.aero.xyz` does not resolve, and `https://aerodrome.finance/security` is empty without JavaScript.
    Fix: `https://app.aero.xyz/docs/security/`, rendered in a browser.
+
+5. **`mainnet.base.org` refuses `eth_getLogs` even for one block.**
+   Error: `{"code":-32011,"message":"request limit reached"}` with HTTP 429, on the first call.
+   Fix: `eth_getBlockReceipts` of the same block works there and holds the same logs.
