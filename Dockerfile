@@ -16,4 +16,4 @@ COPY service ./service
 RUN ln -s /app/service/stay-or-leave /app/service/backup /usr/local/bin/
 ENV QUIETBILL_HOME=/data/quietbill PORT=10000
 EXPOSE 10000
-ENTRYPOINT ["tini", "-g", "--", "/app/service/start"]
+ENTRYPOINT ["/app/service/start"]

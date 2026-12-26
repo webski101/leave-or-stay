@@ -1,4 +1,6 @@
 // Every 5 minutes: does the public address answer 402 with a bill of this wallet? Asked like a buyer, over the internet.
+// At the start and every 6 hours: does the sold command still give a full answer on both chains?
+import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -15,6 +17,17 @@ async function look(at, payee) {
   } catch (e) { return e.cause?.message || e.message; }
 }
 const twice = async (at, payee) => (await look(at, payee)) && (await sleep(5000), await look(at, payee));
+/** One real answer, made the way a buyer gets it. */
+const answer = (ask) => new Promise((done) => {
+  const t = Date.now(), p = spawn("stay-or-leave", { stdio: ["pipe", "pipe", "inherit"] });
+  let out = "";
+  p.stdout.on("data", (d) => (out += d)); p.on("error", (e) => done(`BAD ${ask}: ${e.message}`)); p.stdin.end(ask);
+  p.on("close", (code) => done(`${code === 0 && /^(STAY|LEAVE):/.test(out) ? "ok" : "BAD"} answer in ${((Date.now() - t) / 1000).toFixed(1)} s, exit ${code}: ${ask} -> ${out.split("\n")[0]} | ${/^  RPC (.*)$/m.exec(out)?.[1] ?? "no RPC"}`));
+});
+async function answers() {
+  for (const ask of ["base uniswap #6631522", "bnb pancakeswap #7754294"]) { const said = await answer(ask); appendFileSync(log, `${new Date().toISOString()} ${said}\n`); console.log(`Self-test: ${said}`); }
+}
+void answers(); setInterval(() => void answers(), 6 * 3_600_000);
 let bad = 0, last;
 for (;;) {
   await sleep(last === undefined ? Math.min(EVERY, 60_000) : EVERY);

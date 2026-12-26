@@ -1,7 +1,7 @@
 #!/bin/bash
 # Quiet Bill starts this for every paid request. The text of the buyer comes on stdin and stays there: never in a shell, never in an argument.
 # Only so many at once: an answer takes 100 MB and a good part of the RPC key's allowance. Who waits too long gets exit 1, and that does not count.
-slots=${SLOTS:-2} dir=/tmp/slots
+slots=${SLOTS:-2} dir=/tmp/slots-$(id -u) # one for each user, so that a try as root in the host's shell cannot lock the shop out
 mkdir -p "$dir"
 for ((t = 0; t < 200; t++)); do
   for ((i = 1; i <= slots; i++)); do

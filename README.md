@@ -69,7 +69,7 @@ Exit 0 is a delivered answer, also a correction of a bad request. Exit 1 means t
 | `service/start` | starts everything. No bill is handed out before the wallet is registered in the pool |
 | `service/nginx.conf` | headers up to 32 kB, 2 requests a second for each visitor, 20 for all, no visitor addresses in the log |
 | `service/stay-or-leave` | runs one request: two at a time, no right to read the wallet, write files or start a shell |
-| `service/watch.mjs` | every 5 minutes: does the public address answer 402 with our bill? Written to `/data/checks.log` |
+| `service/watch.mjs` | every 5 minutes: does the public address answer 402 with our bill? Every 6 hours: does the sold command give a full answer on both chains? Written to `/data/checks.log` |
 | `service/backup` | prints the wallet folder, locked with a password |
 
 The disk holds the only copy of the wallet. **Run `backup` in the host's shell after opening and after sales**: the keys to money received are in that folder, and the wallet key alone does not bring them back.

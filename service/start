@@ -6,7 +6,7 @@ here=$(dirname "$(readlink -f "$0")")
 . "$here/offer"
 if [ "$(id -u)" = 0 ]; then # the disk comes with root as its owner
   mkdir -p "$QUIETBILL_HOME" && chown -R node:node "$(dirname "$QUIETBILL_HOME")" && chmod 700 "$QUIETBILL_HOME"
-  exec setpriv --reuid=node --regid=node --init-groups env HOME=/home/node "$0"
+  exec setpriv --reuid=node --regid=node --init-groups env HOME=/home/node tini -g -- "$0" # tini as the same user, so that it may pass on the signal to stop
 fi
 exec > >(cat) 2>&1 # a pipe of our own: nginx may not open the one that belongs to root
 export SHOP_URL=${SHOP_URL:-${RENDER_EXTERNAL_URL:-}}
