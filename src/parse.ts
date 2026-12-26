@@ -97,7 +97,7 @@ export function parse(input: string, now = Math.floor(Date.now() / 1000)): Reque
       const one = (): Amount => {
         const n = next("An entry amount"), s = next("The coin after the amount");
         if (!NUMBER.test(n)) throw new BadRequest(`${shown(n)} is not an amount. Write it like in 0.05 WETH + 75 USDC.`);
-        if (!/^[A-Za-z0-9._$-]{1,20}$/.test(s)) throw new BadRequest(`${shown(s)} is not a coin symbol.`);
+        if (!/^([A-Za-z0-9._$-]{1,20}|0x[0-9a-fA-F]{40})$/.test(s)) throw new BadRequest(`${shown(s)} is not a coin symbol or address.`);
         return { text: n, symbol: s };
       };
       const first = one();

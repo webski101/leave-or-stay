@@ -3,7 +3,7 @@ import type { Answer } from "./answer.ts";
 export function print(a: Answer): string {
   const usd = a.unit === "USD";
   const m = (x: number) => (usd ? `${x < 0 ? "-" : ""}$${cents(Math.abs(x))}` : `${group(x)} ${a.unit}`), s = (x: number) => `${x < 0 ? "-" : x > 0 ? "+" : ""}${m(Math.abs(x))}`;
-  const p = (x: number | null) => (x === null ? "?%" : `${x < 0 ? "-" : x > 0 ? "+" : ""}${group(Math.abs(x))}%`);
+  const p = (x: number | null) => (x === null ? "?%" : `${Math.abs(x) > 1e6 ? "more than " : ""}${x < 0 ? "-" : x > 0 ? "+" : ""}${group(Math.min(1e6, Math.abs(x)))}%`);
   const span = (lo: number, hi?: number) => (hi === undefined ? s(lo) : `between ${s(lo)} and ${s(hi)}`);
   const h = a.against_holding, d = a.last_24h, e = a.exit, r = a.range, q = a.proof;
   const short = (x: string) => { const n = Number(x); return n === 0 ? "0" : n >= 1000 ? group(Number(n.toFixed(2))) : String(Number(n.toPrecision(6))); };

@@ -54,4 +54,8 @@ Only problems that really happened, with the command, the error and the fix. Tim
 
 11. **BNB Chain history, again.**
     `echo "bnb pancakeswap #7754294" | node src/cli.ts` ended in exit 1 after 13.5 s: `bsc-rpc.publicnode.com Archive requests require a personal token`, `bsc-mainnet.public.blastapi.io Your request has been rate-limited`.
-    Fix, in part: the search for the entry now stops 3.5 s earlier, and the rest of the answer is delivered with that part unknown. A real fix needs an archive key.
+    Fix, in part: the search for the entry now stops 3.5 s earlier, and the rest of the answer is delivered with that part unknown. With a free Alchemy key in `STAYLEAVE_RPC_BNB` the same request takes 3.8 s and gives a full answer.
+
+12. **Coins without a readable symbol.**
+    On BNB Chain many symbols are not in plain letters. They came out as `?`, and `in 5 ?` was refused: `"?" is not a coin symbol`.
+    Fix: such a coin is called by the start of its address, and addresses can be typed.

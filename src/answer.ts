@@ -42,7 +42,7 @@ export interface Answer {
   note: string;
 }
 const iso = (t: number) => new Date(t * 1000).toISOString().slice(0, 19).replace("T", " ");
-const clean = (s: unknown) => (typeof s === "string" ? s.replace(/[^A-Za-z0-9._$-]/g, "").slice(0, 12) : "") || "?";
+const clean = (s: unknown) => (typeof s === "string" ? s.replace(/[^A-Za-z0-9._$-]/g, "").slice(0, 12) : "");
 export function decimal(raw: bigint, decimals: number): string {
   const s = (raw < 0n ? -raw : raw).toString().padStart(decimals + 1, "0"), cut = s.length - decimals;
   const f = s.slice(cut).replace(/0+$/, "");
@@ -74,8 +74,19 @@ const COINS = (chain: Chain, coin: Hex): Read[] => [{ to: coin, abi: COIN, fn: "
 function coinFrom(chain: Chain, address: Hex, symbol: unknown, decimals: unknown): Coin {
   for (const known of [...chain.dollars, chain.native]) if (same(known.address, address)) return known;
   if (typeof decimals !== "number") throw new Unsupported(`The coin ${address} does not say how many decimals it has.`);
-  return { address, symbol: clean(symbol), decimals };
+  return { address, symbol: clean(symbol) || address.slice(0, 10), decimals };
 }
+/** Both coins of a pool. A name that is not in plain letters, or is there twice, becomes the start of the address, which can be typed too. */
+function coinsFrom(chain: Chain, a: Hex, b: Hex, [as, ad, bs, bd]: unknown[]): [Coin, Coin] {
+  const two: [Coin, Coin] = [coinFrom(chain, a, as, ad), coinFrom(chain, b, bs, bd)];
+  if (two[0].symbol.toLowerCase() !== two[1].symbol.toLowerCase()) return two;
+  return [{ ...two[0], symbol: a.slice(0, 10) }, { ...two[1], symbol: b.slice(0, 10) }];
+}
+/** Does the buyer's word mean this coin? */
+export const means = (chain: Chain, c: Coin, word: string): boolean => {
+  const w = word.toLowerCase();
+  return c.symbol.toLowerCase() === w || (same(c.address, chain.native.address) && w === chain.nativeSymbol.toLowerCase()) || (/^0x[0-9a-f]{8,40}$/.test(w) && c.address.toLowerCase().startsWith(w));
+};
 interface Window { /** Everything collected in the time, withdrawn coins and fees. */ taken: Pair; principal: Pair; out: Pair; put: Pair; start: Pair; fees: Pair; /** Everything the gauge paid or owes for the time, in the reward coin. */ reward: bigint }
 /** Against holding: what is in the position now and all that ever came out, minus all that ever went in. Both sides at the price of now. */
 function windowOf(startPrincipal: Pair, startFees: Pair, flows: Flow[], nowPrincipal: Pair, nowFees: Pair, reward = 0n): Window {
@@ -239,7 +250,7 @@ async function byId(req: ById, chain: Chain, rpc: Rpc, block: number): Promise<A
   const [{ venue, p, owner, note }, nowTime] = await Promise.all([locate(req, chain, rpc, block), rpc.time(block)]);
   const [token0, token1, step, lower, upper, liquidity] = [p[2], p[3], p[4], p[5], p[6], p[7]] as [Hex, Hex, number, number, number, bigint];
   const first = await rpc.read(block, [{ to: venue.factory, abi: factoryAbi(venue), fn: "getPool", args: [token0, token1, step] }, ...COINS(chain, token0), ...COINS(chain, token1)]);
-  const pool = first[0] as Hex, coins: [Coin, Coin] = [coinFrom(chain, token0, first[1], first[2]), coinFrom(chain, token1, first[3], first[4])];
+  const pool = first[0] as Hex, coins = coinsFrom(chain, token0, token1, first.slice(1, 5));
   const [gauge, feeRead] = await Promise.all([gaugeOf(rpc, venue, pool, block), rpc.read(block, [{ to: pool, abi: poolAbi(venue), fn: "fee" }])]);
   const staked = gauge !== undefined && same(owner, gauge.gauge), place: Place = { venue, pool, lower, upper, ...(gauge ? { gauge: gauge.gauge, voter: gauge.voter } : {}) };
   const chef = venue.farm !== undefined, given = staked && !chef;
@@ -348,7 +359,7 @@ async function byPool(req: ByPool, chain: Chain, rpc: Rpc, block: number): Promi
   if (req.staked && venue.farm) throw new Unsupported(`${venue.name} with "staked" needs the token ID, the farm keeps CAKE by token. The swap fees are the same staked or not: leave "staked" out to get everything but CAKE.`);
   const gauge = await gaugeOf(rpc, venue, pool, block);
   if (req.staked && !gauge) throw new BadRequest(venue.kind === "slipstream" ? "This pool has no gauge, so nothing can be staked in it." : `${venue.name} has no staking. Leave "staked" out.`);
-  const coins: [Coin, Coin] = [coinFrom(chain, token0, meta[1], meta[2]), coinFrom(chain, token1, meta[3], meta[4])];
+  const coins = coinsFrom(chain, token0, token1, meta.slice(1, 5));
   const flip = flipped(chain, coins);
 
   // The range, on ticks this pool can use.
@@ -373,8 +384,7 @@ async function byPool(req: ByPool, chain: Chain, rpc: Rpc, block: number): Promi
   const amounts: Pair = [0n, 0n];
   const seen = new Set<number>();
   for (const a of req.amounts) {
-    const is = (c: Coin) => c.symbol.toLowerCase() === a.symbol.toLowerCase() || (same(c.address, chain.native.address) && a.symbol.toUpperCase() === chain.nativeSymbol);
-    const i = coins.findIndex(is);
+    const i = coins.findIndex((c) => means(chain, c, a.symbol));
     if (i < 0) throw new BadRequest(`This pool holds ${coins[0].symbol} and ${coins[1].symbol}, not ${a.symbol}.`);
     if (seen.has(i)) throw new BadRequest(`${a.symbol} is there twice.`);
     seen.add(i);

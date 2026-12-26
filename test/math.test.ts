@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { rawOf, decimal } from "../src/answer.ts";
+import { decimal, means, rawOf } from "../src/answer.ts";
+import { CHAINS } from "../src/chains.ts";
 import { uncollected } from "../src/state.ts";
 import { amountsFor, feesFrom, growthInside, isqrt, liquidityFor, MAX_TICK, MIN_TICK, Q128, Q96, sqrtAtTick, sub256, tickAtSqrt, U256 } from "../src/math.ts";
 
@@ -60,3 +61,9 @@ test("decimals: exact both ways, and too many are refused", () => {
   assert.equal(decimal(7n, 0), "7");
 });
 test("integer square root", () => { for (const n of [0n, 1n, 2n, 15n, 16n, 17n, 10n ** 60n - 1n]) { const r = isqrt(n); assert.ok(r * r <= n && (r + 1n) ** 2n > n); } });
+test("a coin is meant by symbol, gas coin name or address, never by part of a symbol", () => {
+  const odd = { address: "0x0ab1C2d3e4F5061728394a5B6c7D8e9F00112233", symbol: "0x0ab1C2d3", decimals: 18 } as const, { native, dollars: [usdt] } = CHAINS.bnb;
+  for (const w of ["0x0ab1c2d3", "0x0AB1C2D3", odd.address]) assert.ok(means(CHAINS.bnb, odd, w), w);
+  for (const w of ["0x0ab1c2", "0x0ab1c2d4", "?", ""]) assert.ok(!means(CHAINS.bnb, odd, w), w);
+  assert.ok(means(CHAINS.bnb, native, "bnb") && means(CHAINS.bnb, native, "WBNB") && !means(CHAINS.bnb, native, "WETH") && !means(CHAINS.bnb, usdt!, "USD"));
+});

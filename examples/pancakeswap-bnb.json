@@ -1,0 +1,104 @@
+{
+ "verdict": "NOT ENOUGH DATA",
+ "headline": "against holding is unknown: the free nodes were too slow or too busy for its history. Try again, or add \"since\" with a recent time",
+ "rule": "LEAVE if more than 2% behind holding since entry. Else STAY. (your stop)",
+ "unit": "USD",
+ "position": {
+  "chain": "bnb",
+  "exchange": "PancakeSwap v3",
+  "id": "7754294",
+  "pool": "0x4dD8e7C67033Ef4A745bB9f82a7C57c676eB2481",
+  "pair": "USDT/INTCB",
+  "fee_percent": 0.25,
+  "staked_in": "0x556B9306565093C855AEA9AE92A594704c2Cd59e",
+  "reward": {
+   "symbol": "CAKE",
+   "address": "0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82",
+   "uncollected": "8.343400726093125649"
+  },
+  "coins": [
+   {
+    "symbol": "USDT",
+    "address": "0x55d398326f99059fF775485246999027B3197955",
+    "amount": "279.134308711127388893",
+    "fees_uncollected": "16.8125519830497522"
+   },
+   {
+    "symbol": "INTCB",
+    "address": "0xe614E2fc6C787035FF51f452e8E826Bfd32D5283",
+    "amount": "3.656839015198043505",
+    "fees_uncollected": "0.300486479612234848"
+   }
+  ]
+ },
+ "from": null,
+ "against_holding": {
+  "unknown": "the free nodes were too slow or too busy for its history. Try again, or add \"since\" with a recent time"
+ },
+ "range": {
+  "in_range": true,
+  "price": 56.532875,
+  "lower": 42.940353,
+  "upper": 69.047057,
+  "to_lower_percent": -24.04,
+  "to_upper_percent": 22.14,
+  "price_unit": "USDT per INTCB",
+  "ticks": [
+   -42350,
+   -37600
+  ]
+ },
+ "exit": {
+  "asked_for": "both coins",
+  "coins_value": 519.67,
+  "of_which_fees": 33.8,
+  "rewards_sold": 12.49,
+  "rewards_route": "CAKE>WBNB on PancakeSwap, WBNB>USDC on PancakeSwap",
+  "gas": 0.0221,
+  "gas_how": "estimated for this position",
+  "net": 532.13,
+  "to_usdc": {
+   "net": 531.07,
+   "price_impact_and_fee_percent": 0.201,
+   "route": "USDT>USDC on Uniswap, INTCB>USDT on PancakeSwap, USDT>USDC on Uniswap"
+  }
+ },
+ "last_24h": {
+  "hours": 24,
+  "fees": 0.0231,
+  "price_loss": -0.0205,
+  "rewards": 0.2129,
+  "net": 0.2155,
+  "percent": 0.044
+ },
+ "proof": {
+  "chain_id": 56,
+  "entry_block": null,
+  "since_block": null,
+  "block": 141541233,
+  "time": "2026-12-26 05:04:00 UTC",
+  "rpc": [
+   "bnb-mainnet.g.alchemy.com",
+   "bsc-rpc.publicnode.com",
+   "bsc-mainnet.public.blastapi.io"
+  ],
+  "contracts": {
+   "position_manager": "0x46A15B0b27311cedF172AB29E4f4766fbE7F4364",
+   "factory": "0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865",
+   "pool": "0x4dD8e7C67033Ef4A745bB9f82a7C57c676eB2481",
+   "farm": "0x556B9306565093C855AEA9AE92A594704c2Cd59e",
+   "quoter of PancakeSwap v3": "0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997",
+   "quoter of Uniswap v3": "0x78D78E420Da98ad378D7799bE8f4AF69033EB077"
+  },
+  "checked_by_simulation": "the contract's own exit, simulated at this block, pays the same, with the CAKE its harvest pays"
+ },
+ "confidence": {
+  "level": "LOW",
+  "why": "the comparison with holding is missing"
+ },
+ "not_known": [
+  "Coins taken out earlier count as still held. Gas already spent and taxes are not in it. The past says nothing about tomorrow's price."
+ ],
+ "next_request": "bnb pancakeswap #7754294 since 2026-12-26 05:04:00 stop 2% json",
+ "note": "A calculation from chain data, not financial advice."
+}

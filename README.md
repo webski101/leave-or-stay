@@ -10,7 +10,7 @@ A calculation from chain data, not financial advice.
 | Aerodrome Slipstream (three generations), also staked | yes | not there |
 | Aero Slipstream, also staked | yes | not there |
 
-BNB Chain needs an archive node of your own for the comparison since entry (`STAYLEAVE_RPC_BNB`). With the free nodes that part came back as unknown every time so far, and the last 24 hours sometimes. Range, fees, exit value and a "since" of a few hours work.
+BNB Chain needs an archive node of your own, a free Alchemy key is enough, for the comparison since entry (`STAYLEAVE_RPC_BNB`). With the free nodes that part came back as unknown every time so far, and the last 24 hours sometimes. Range, fees, exit value and a "since" of a few hours work.
 Anything else, such as Uniswap v4 or another chain, is refused with a clear sentence.
 
 ## Ask
@@ -26,13 +26,14 @@ base pool 0xd0b53D9277642d899DF5C87A3966A349A798F224 range 1400-1700 in 0.05 WET
 
 | Option | |
 |---|---|
+| `0.05 WETH` | a coin by symbol, or by address when the symbol is not in plain letters or is there twice |
 | `stop 2%` | LEAVE when the position is more than that behind holding |
 | `exit to USDC` | puts the sale of everything into USDC first |
 | `since 2026-12-23 14:00` | UTC. With a token ID: only what changed since then. With a pool: the entry time |
 | `staked` | only without a token ID, for Aerodrome and Aero: the position is staked in the gauge |
 | `json` | the same values as JSON |
 
-Real answers: Uniswap ([text](examples/uniswap-base.txt), [JSON](examples/uniswap-base.json)), Aero staked ([text](examples/aero-base.txt), [JSON](examples/aero-base.json)), Aerodrome staked ([text](examples/aerodrome-base.txt), [JSON](examples/aerodrome-base.json)), PancakeSwap staked ([text](examples/pancakeswap-base.txt), [JSON](examples/pancakeswap-base.json)).
+Real answers: Uniswap ([text](examples/uniswap-base.txt), [JSON](examples/uniswap-base.json)), Aero staked ([text](examples/aero-base.txt), [JSON](examples/aero-base.json)), Aerodrome staked ([text](examples/aerodrome-base.txt), [JSON](examples/aerodrome-base.json)), PancakeSwap staked ([text](examples/pancakeswap-base.txt), [JSON](examples/pancakeswap-base.json)). On BNB Chain: PancakeSwap staked ([text](examples/pancakeswap-bnb.txt), [JSON](examples/pancakeswap-bnb.json)), Uniswap ([text](examples/uniswap-bnb.txt), [JSON](examples/uniswap-bnb.json)).
 
 ## What the numbers mean
 

@@ -1,7 +1,7 @@
 # Verification
 
 Real results, failures included. Every table is the output of a script in `scripts/`, run again with `node scripts/NAME.ts`.
-All on 2026-12-26. BNB Chain is checked for fees, CAKE and exit, but not yet against holding: see [Open](#open).
+All on 2026-12-26. BNB Chain against holding needs an archive node with a key, a free Alchemy one was used.
 
 ## Addresses
 
@@ -332,6 +332,27 @@ Differences, explained:
 - Price loss and fees agree within a cent on four of five. **Revert also subtracts gas already spent**, I do not, and every answer says so. For #2170274 its records say $0.0715 of gas, for #2164590 $0.0406. That is the whole difference.
 - **#699863, 1.3%:** 436 days old, CAKE claimed on the way. The price of the coins and of CAKE differs a little.
 
+### BNB Chain
+
+PancakeSwap:
+
+| Token | Pair | Days | Against holding $, mine / Revert | Price loss | Fees | Rewards | Percent | Difference |
+|---|---|---|---|---|---|---|---|---|
+| 7927241 | WBNB/0xDa48237f | 5 | 0.34 / 0.20 | -0.00 / 0.04 | 0.34 / 0.31 | 0.00 / -0.16 | 0.073% / NaN% | 73.48% |
+| 7754294 | USDT/INTCB | 52 | 43.55 / 43.94 | -2.74 / -2.38 | 33.80 / 33.87 | 12.49 / 12.45 | 8.913% / 8.99% | -0.89% |
+| 7488927 | ASTER/USDT | 98 | -0.11 / -0.21 | -0.13 / -0.13 | 0.02 / 0.02 | 0.00 / -0.09 | -0.502% / -0.95% | -47.40% |
+
+Uniswap:
+
+| Token | Pair | Days | Against holding $, mine / Revert | Price loss | Fees | Rewards | Percent | Difference |
+|---|---|---|---|---|---|---|---|---|
+| 3022895 | ANTB/USDT | 3 | -0.02 / -0.04 | -0.02 / -0.02 | 0.01 / 0.01 | 0.00 / -0.03 | -0.202% / -0.49% | -58.76% |
+| 3007104 | EDEN/USDT | 11 | -0.52 / -0.54 | -0.63 / -0.63 | 0.11 / 0.11 | 0.00 / -0.02 | -27.038% / -27.78% | -3.61% |
+| 3021710 | ZEC/WBNB | 3 | 9.27 / 9.20 | -0.03 / -0.04 | 9.30 / 9.27 | 0.00 / -0.03 | 0.363% / 0.36% | 0.74% |
+
+The large percentages are tiny amounts. The gap is the gas already spent, which Revert subtracts. By its own records: #7754294 $0.023, #7488927 $0.0979, #7927241 $0.1572, #3021710 $0.0293, #3022895 $0.027, #3007104 $0.0227. Without it, every total is within $0.40, or 0.9%.
+#7754294 is that largest one: the price loss differs by $0.36, both programs read INTCB at slightly different prices. #7937955 is unknown to Revert.
+
 ## A position without a token ID (form 1)
 
 `scripts/verify-forms.ts` takes real positions that never changed, describes them by pool, ticks, amounts and time only, and compares with the answer by token ID.
@@ -370,6 +391,16 @@ It also hides the position's own ticks, builds the fee bounds from the neighbour
 | 2138510 | 6.7 / 6.7 | 0 / 0 | -0.005 / -0.005 | 0 / 0 / 0 | 0 / 6702491773328770112 / 0 | 0 / 6702491773328770112 / 0 | yes |
 | 2164590 | 3.17 / 3.17 | 0 / 0 | 1.816 / 1.816 | 1024421371883891 / 3208 / 0 | 1025685010677188 / 3212 / 0 | 1030736357059942 / 3229 / 0 | yes |
 
+### BNB Chain, Uniswap and PancakeSwap
+
+| Token | Fees $, token / form 1 | Rewards $, token / form 1 | Against holding %, token / form 1 | Lower bound (raw) | Exact fee (raw) | Upper bound (raw) | Bounds hold it? |
+|---|---|---|---|---|---|---|---|
+| 3022895 | 0.006973 / 0.006973 | 0 / 0 | -0.18 / -0.18 | 20896905392391 / 3682942381739257 / 0 | 20896905392391 / 3682942381739257 / 0 | 20896905392391 / 3682942381739257 / 0 | yes |
+| 3007104 | 0.1087 / 0.1087 | 0 / 0 | -27.038 / -27.038 | 0 / 0 / 0 | 833731703752356723 / 62308060190050384 / 0 | 1000136818288066112 / 75227835969540167 / 0 | yes |
+| 7937955 | 0.1617 / 0.1617 | 0 / 0 | -0.863 / -0.863 | 57308461018032888 / 106867700314138183990 / 0 | 75192850200442616 / 136030246385708754368 / 0 | 75192850200442616 / 136030246385708754368 / 0 | yes |
+
+#7927241 and #7939823 gave no result: new coins, and the price at the end of the entry block does not fit the amounts put in. Likely the price moved in that same block, not proven. The program refuses such a request instead of guessing.
+
 The third number of a bound is the reward counter. For staked positions the wide bounds of #9227416 would be an honest but useless answer; there the ticks were really in use, so the answer was exact.
 #2145338 gave no result: it has more than 60 changes, and the free nodes refused.
 
@@ -380,12 +411,12 @@ The third number of a bound is the reward counter. For staked positions the wide
 - Positions with more than 60 changes (#2632181, #2470965) get no comparison since entry, for the same reason and with the same advice.
 - A time before Base existed crashed the program. It now says that the pool did not exist yet.
 
-## Open
+## BNB Chain without a key
 
-BNB Chain against holding. The free nodes have too little old state or refuse under load, so "since entry" came back as NOT ENOUGH DATA for all four positions tried (#7754294 and #7488927 on PancakeSwap, #3021710 and #3022895 on Uniswap). "Since" one day ago failed for #7754294 too, and took its last 24 hours along. "Since" two hours ago worked. Before that was fixed, three of four requests ended in exit 1. Range, fees and exit value work, the last 24 hours in most cases. An archive node with a key is needed for the rest, and the comparison with Revert waits for it.
+The free nodes have too little old state or refuse under load. "Since entry" came back as NOT ENOUGH DATA for all four positions tried (#7754294, #7488927, #3021710, #3022895). With a free Alchemy key all four gave a full answer at HIGH confidence.
 
 ## Speed
 
 Seven positions, one after the other, from this container: 2.9 to 6.2 seconds. Three at once on 1,000-day-old positions: up to 13.4 seconds. The program gives up at 13.5 seconds of network time.
 
-Step 3, Base, staked and unstaked: 4.3 to 8.4 seconds. BNB Chain with free nodes: 10.7 seconds, without the comparison since entry.
+Step 3, Base, staked and unstaked: 4.3 to 8.4 seconds. BNB Chain with the key: 3.8 to 10.3 seconds. With free nodes only: 10.7 seconds, without the comparison since entry.

@@ -1,0 +1,24 @@
+NOT ENOUGH DATA: against holding is unknown: the free nodes were too slow or too busy for its history. Try again, or add "since" with a recent time
+Rule: LEAVE if more than 2% behind holding since entry. Else STAY. (your stop)
+A calculation from chain data, not financial advice.
+
+POSITION  PancakeSwap v3 on bnb #7754294, USDT/INTCB 0.25%, staked
+AGAINST HOLDING  unknown: the free nodes were too slow or too busy for its history. Try again, or add "since" with a recent time
+RANGE  in range, price 56.532875 USDT per INTCB
+  lower edge 42.940353 (-24.04%), upper edge 69.047057 (+22.14%)
+IF YOU LEAVE NOW  $532.13 after gas and with the rewards sold, as the two coins
+  279.134 USDT + 3.65684 INTCB, plus fees 16.8126 USDT + 0.300486 INTCB ($33.80)
+  gas $0.0214 (estimated for this position), rewards to sell: 8.34338 CAKE for $12.49 (CAKE>WBNB on PancakeSwap, WBNB>USDC on PancakeSwap)
+  all as USDC: $531.07 after gas, 0.201% worse than the pool price (USDT>USDC on Uniswap, INTCB>USDT on PancakeSwap, USDT>USDC on Uniswap)
+LAST 24 HOURS  +$0.2155 (+0.044%) against holding: fees +$0.0231, rewards +$0.2129, price loss -$0.0205
+PROOF  chain 56, read at block 141541208, 2026-12-26 05:03:49 UTC
+  RPC bnb-mainnet.g.alchemy.com, bsc-mainnet.public.blastapi.io, bsc-rpc.publicnode.com
+  position manager 0x46A15B0b27311cedF172AB29E4f4766fbE7F4364
+  factory 0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865
+  pool 0x4dD8e7C67033Ef4A745bB9f82a7C57c676eB2481
+  farm 0x556B9306565093C855AEA9AE92A594704c2Cd59e
+  quoter of PancakeSwap v3 0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997
+  quoter of Uniswap v3 0x78D78E420Da98ad378D7799bE8f4AF69033EB077
+CONFIDENCE  LOW: the comparison with holding is missing
+NOT KNOWN  Coins taken out earlier count as still held. Gas already spent and taxes are not in it. The past says nothing about tomorrow's price.
+NEXT TIME  bnb pancakeswap #7754294 since 2026-12-26 05:03:49 stop 2%
