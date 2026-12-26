@@ -12,8 +12,39 @@ export class Gap extends Error {}
 export interface Flow { block: number; kind: "in" | "out" | "collect"; liquidity: bigint; amount0: bigint; amount1: bigint }
 /** What the position looked like at the end of a block. */
 export interface Mark { block: number; liquidity: bigint; staked: boolean }
-const MOST = 60, NONE = "none";
+const MOST = 60;
+export const NONE = "none";
 const markOf = (block: number, m: string): Mark => (m === NONE ? { block, liquidity: 0n, staked: false } : { block, liquidity: BigInt(m.split("|")[0]!), staked: m.endsWith("|s") });
+
+/** All blocks in (from, to] after which the mark is another one, and that mark. `blurred`: marks can go there and back unseen, so look closer at first. */
+export async function search(rpc: Rpc, marks: (blocks: number[]) => Promise<string[]>, from: number, to: number, blurred = () => false): Promise<[number, string][]> {
+  const [a, b] = from < 1 ? [NONE, (await marks([to]))[0]!] : await marks([from, to]) as [string, string];
+  let open = a === b && !blurred() ? [] : [{ lo: Math.max(0, from), hi: to, a, b }];
+  const found: [number, string][] = [];
+  while (open.length) {
+    if (open.length + found.length > MOST) throw new TooMany(`more than ${MOST} changes`);
+    // The rest of the answer needs a few seconds too. Better an answer without the far past than none.
+    if (rpc.left() < 4000) throw new TooMany("the free nodes were too slow for its whole history");
+    const cuts = Math.min(blurred() && !found.length && open.length === 1 ? 60 : 15, Math.max(1, Math.floor(60 / open.length)));
+    const plan = open.map((o) => {
+      const n = Math.min(cuts, o.hi - o.lo - 1);
+      return { ...o, at: Array.from({ length: n }, (_, k) => o.lo + Math.floor(((o.hi - o.lo) * (k + 1)) / (n + 1))) };
+    });
+    const got = await marks(plan.flatMap((p) => p.at));
+    let k = 0;
+    const next: typeof open = [];
+    for (const p of plan) {
+      const at = [p.lo, ...p.at, p.hi], m = [p.a, ...p.at.map(() => got[k++]!), p.b];
+      for (let i = 1; i < at.length; i++) {
+        if (m[i] === m[i - 1]) continue;
+        if (at[i]! - at[i - 1]! === 1) found.push([at[i]!, m[i]!]);
+        else next.push({ lo: at[i - 1]!, hi: at[i]!, a: m[i - 1]!, b: m[i]! });
+      }
+    }
+    open = next;
+  }
+  return found.sort((x, y) => x[0] - y[0]);
+}
 
 export class History {
   private readonly rpc: Rpc;
@@ -40,32 +71,7 @@ export class History {
   async at(block: number): Promise<Mark> { return block < 1 ? markOf(0, NONE) : markOf(block, (await this.marks([block]))[0]!); }
   /** The position after each block in (from, to] in which it changed. */
   async changes(from: number, to: number): Promise<Mark[]> {
-    const [a, b] = from < 1 ? [NONE, (await this.marks([to]))[0]!] : await this.marks([from, to]) as [string, string];
-    let open = a === b && !this.blurred ? [] : [{ lo: Math.max(0, from), hi: to, a, b }];
-    const found: Mark[] = [];
-    while (open.length) {
-      if (open.length + found.length > MOST) throw new TooMany(`more than ${MOST} changes`);
-      // The rest of the answer needs a few seconds too. Better an answer without the far past than none.
-      if (this.rpc.left() < 4000) throw new TooMany("the free nodes were too slow for its whole history");
-      const cuts = Math.min(this.blurred && !found.length && open.length === 1 ? 60 : 15, Math.max(1, Math.floor(60 / open.length)));
-      const plan = open.map((o) => {
-        const n = Math.min(cuts, o.hi - o.lo - 1);
-        return { ...o, at: Array.from({ length: n }, (_, k) => o.lo + Math.floor(((o.hi - o.lo) * (k + 1)) / (n + 1))) };
-      });
-      const marks = await this.marks(plan.flatMap((p) => p.at));
-      let k = 0;
-      const next: typeof open = [];
-      for (const p of plan) {
-        const at = [p.lo, ...p.at, p.hi], m = [p.a, ...p.at.map(() => marks[k++]!), p.b];
-        for (let i = 1; i < at.length; i++) {
-          if (m[i] === m[i - 1]) continue;
-          if (at[i]! - at[i - 1]! === 1) found.push(markOf(at[i]!, m[i]!));
-          else next.push({ lo: at[i - 1]!, hi: at[i]!, a: m[i - 1]!, b: m[i]! });
-        }
-      }
-      open = next;
-    }
-    return found.sort((x, y) => x.block - y.block);
+    return (await search(this.rpc, (b) => this.marks(b), from, to, () => this.blurred)).map(([b, m]) => markOf(b, m));
   }
   async flows(blocks: number[]): Promise<Flow[]> {
     const topic = `0x${this.id.toString(16).padStart(64, "0")}`, abi = this.venue.aero ? [...AERO_INCREASE, ...FLOWS.slice(1)] as unknown as typeof FLOWS : FLOWS;

@@ -1,5 +1,5 @@
 // The request is a stranger's text. Every word has to be known, everything else gets a short correction.
-import { CHAINS, NOT_YET, SUPPORTED } from "./chains.ts";
+import { CHAINS, SUPPORTED } from "./chains.ts";
 import type { ChainName } from "./chains.ts";
 
 export class BadRequest extends Error {}
@@ -27,6 +27,7 @@ const NUMBER = /^\d{1,24}(\.\d{1,30})?$/;
 const VENUES: Record<string, string> = {
   uniswap: "uniswap", uni: "uniswap", "uniswap-v3": "uniswap",
   aerodrome: "aerodrome", slipstream: "aerodrome", "aerodrome-1": "aerodrome-1", "aerodrome-2": "aerodrome-2", "aerodrome-3": "aerodrome-3", aero: "aero",
+  pancakeswap: "pancakeswap", pancake: "pancakeswap", pcs: "pancakeswap", "pancakeswap-v3": "pancakeswap",
 };
 
 /** Seconds since 1970. UTC only. */
@@ -60,12 +61,11 @@ export function parse(input: string, now = Math.floor(Date.now() / 1000)): Reque
   while (i < words.length) {
     const word = words[i++]!, w = word.toLowerCase();
     if (Object.hasOwn(CHAINS, w)) { once("chain", chain); chain = w as ChainName; }
-    else if (["bsc", "bnb", "bnbchain"].includes(w)) throw new Unsupported(`BNB Chain is not supported yet. Supported now: ${SUPPORTED}.`);
+    else if (["bsc", "bnbchain"].includes(w)) { once("chain", chain); chain = "bnb"; }
     else if (["ethereum", "eth", "mainnet", "arbitrum", "optimism", "op", "polygon", "avalanche", "unichain", "solana"].includes(w)) throw new Unsupported(`${word} is not supported. Supported now: ${SUPPORTED}.`);
     else if (Object.hasOwn(VENUES, w)) { once("exchange", venue); venue = VENUES[w]; }
-    else if (NOT_YET.includes(w)) throw new Unsupported(`${word} is not supported yet. Supported now: ${SUPPORTED}.`);
     else if (w === "v3") continue;
-    else if (w === "v2" || w === "v4") throw new Unsupported(`Uniswap ${w} is not supported, only v3 positions.`);
+    else if (w === "v2" || w === "v4") throw new Unsupported(`${w} positions are not supported, only v3 ones.`);
     else if (/^#\d{1,30}$/.test(w)) { once("token ID", id); id = BigInt(w.slice(1)); }
     else if (w === "pool") {
       once("pool", pool);
@@ -124,12 +124,13 @@ export function parse(input: string, now = Math.floor(Date.now() / 1000)): Reque
     else if (w === "staked") staked = true;
     else throw new BadRequest(`I do not know the word ${shown(word)}.`);
   }
-  if (!chain) throw new BadRequest('The chain is missing. Begin with "base".');
+  if (!chain) throw new BadRequest('The chain is missing. Begin with "base" or "bnb".');
   const common = { chain, exitToUsd, json, ...(stop === undefined ? {} : { stop }), ...(sinceText === undefined ? {} : { sinceText }) };
   if (id !== undefined && pool) throw new BadRequest("Send either a token ID or a pool with a range, not both.");
   if (id !== undefined) {
     if (range || amounts || staked) throw new BadRequest("With a token ID I read range, amounts and staking from the chain. Leave them out.");
     if (!venue) throw new BadRequest("The exchange is missing before the token ID.");
+    if (!CHAINS[chain].venues.some((v) => v.id === venue || (venue === "aerodrome" && v.kind === "slipstream"))) throw new Unsupported(`${venue} is not on ${CHAINS[chain].title}. Supported now: ${SUPPORTED}.`);
     return { kind: "id", ...common, venue, id, ...(since === undefined ? {} : { since }) };
   }
   if (!pool) throw new BadRequest("There is no position in the request.");

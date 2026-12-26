@@ -20,7 +20,7 @@ export interface Place { venue: Venue; pool: Hex; lower: number; upper: number; 
 const poolReads = ({ venue, pool, lower, upper, gauge, voter }: Place): Read[] => {
   const abi = poolAbi(venue), reads: Read[] = ["slot0", "liquidity", "feeGrowthGlobal0X128", "feeGrowthGlobal1X128"].map((fn) => ({ to: pool, abi, fn }));
   reads.push({ to: pool, abi, fn: "ticks", args: [lower] }, { to: pool, abi, fn: "ticks", args: [upper] });
-  if (!gauge) return reads;
+  if (!gauge || venue.kind !== "slipstream") return reads;
   reads.push(...["rewardGrowthGlobalX128", "stakedLiquidity"].map((fn) => ({ to: pool, abi, fn })));
   if (venue.aero) reads.push({ to: gauge, abi: AERO_GAUGE, fn: "lastCumulativeRewardShare" }, { to: voter!, abi: AERO_GAUGE, fn: "projectedCumulativeRewardShare", args: [gauge] });
   else reads.push(...["lastUpdated", "rewardRate", "rewardReserve"].map((fn) => ({ to: pool, abi, fn })), { to: MULTICALL, abi: CLOCK, fn: "getCurrentBlockTimestamp" });
@@ -57,10 +57,10 @@ export async function stateOf(rpc: Rpc, place: Place, id: bigint, block: number)
 /** Growth of both fees and of the reward inside the range. */
 export const insideOf = (s: State, lower: number, upper: number): Triple =>
   [0, 1, 2].map((i) => growthInside(s.tick, lower, upper, s.growth[i]!, s.lower.outside[i]!, s.upper.outside[i]!)) as Triple;
-/** What collect() would pay right now, without any withdrawal. A position staked on Slipstream gets no swap fees for that time, the gauge takes them. */
-export function uncollected(s: State, lower: number, upper: number, staked = false): Pair {
+/** What collect() would pay right now, without any withdrawal. `given`: staked on Slipstream, where the gauge takes the swap fees of that time. */
+export function uncollected(s: State, lower: number, upper: number, given = false): Pair {
   const p = s.stored!, inside = insideOf(s, lower, upper);
-  if (staked) return p.owed;
+  if (given) return p.owed;
   return [p.owed[0] + feesFrom(p.liquidity, inside[0], p.inside[0]), p.owed[1] + feesFrom(p.liquidity, inside[1], p.inside[1])];
 }
 
@@ -68,6 +68,7 @@ export function uncollected(s: State, lower: number, upper: number, staked = fal
 export interface Penalty { blocks?: number; seconds?: number; ppm: bigint }
 export interface Gauge { gauge: Hex; voter: Hex; penalty?: Penalty; referralPpm: bigint }
 export async function gaugeOf(rpc: Rpc, venue: Venue, pool: Hex, block: number): Promise<Gauge | undefined> {
+  if (venue.farm) return { gauge: venue.farm, voter: venue.farm, referralPpm: 0n };
   if (venue.kind !== "slipstream") return undefined;
   const [gauge] = (await rpc.read(block, [{ to: pool, abi: poolAbi(venue), fn: "gauge" }])) as [Hex | undefined];
   if (!gauge || BigInt(gauge) === 0n) return undefined;

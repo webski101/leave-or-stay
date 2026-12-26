@@ -1,7 +1,7 @@
 // Slipstream gauges: how much AERO a staked token earned, who staked it, and what unstaking really pays.
 import { decodeFunctionResult, encodeEventTopics, encodeFunctionData } from "viem";
 import type { Hex } from "viem";
-import { AERO_GAUGE, CLOCK, GAUGE, MANAGER, TRANSFER, TRANSFER_NFT } from "./abi.ts";
+import { AERO_GAUGE, CHEF, CLOCK, GAUGE, MANAGER, TRANSFER, TRANSFER_NFT } from "./abi.ts";
 import { MULTICALL } from "./chains.ts";
 import type { Venue } from "./chains.ts";
 import type { Mark } from "./history.ts";
@@ -74,7 +74,7 @@ export async function stakerOf(rpc: Rpc, venue: Venue, g: Gauge, id: bigint, blo
 }
 /** Unstake, withdraw and collect one after the other in a simulated block on top of this one. Nothing is sent. */
 export async function simulateUnstake(rpc: Rpc, venue: Venue, g: Gauge, id: bigint, staker: Hex, exit: Hex, block: number): Promise<{ coins: Pair; reward: bigint; gas: bigint } | undefined> {
-  const calls = [{ from: staker, to: g.gauge, data: encodeFunctionData({ abi: GAUGE, functionName: "withdraw", args: [id] }) }, { from: staker, to: venue.manager, data: exit }];
+  const calls = [{ from: staker, to: g.gauge, data: venue.farm ? encodeFunctionData({ abi: CHEF, functionName: "withdraw", args: [id, staker] }) : encodeFunctionData({ abi: GAUGE, functionName: "withdraw", args: [id] }) }, { from: staker, to: venue.manager, data: exit }];
   const got = await rpc.many([{ method: "eth_simulateV1", params: [{ blockStateCalls: [{ calls }], validation: false }, hex(block)], good: (r) => r?.[0]?.calls?.length === 2 }]).catch(() => undefined);
   if (!got || "revert" in got[0]!) return undefined;
   const [out, leave] = (got[0] as { ok: any }).ok[0].calls;

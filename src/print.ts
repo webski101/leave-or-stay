@@ -11,7 +11,7 @@ export function print(a: Answer): string {
   const u = e.to_usdc, sold = "unknown" in u ? `unknown, ${u.unknown}` : `${m(u.net)} after gas, ${Math.abs(u.price_impact_and_fee_percent)}% ${u.price_impact_and_fee_percent < 0 ? "better" : "worse"} than the pool price (${u.route})`;
   const coins = `${a.position.coins.map((c) => `${short(c.amount)} ${c.symbol}`).join(" + ")}, plus fees ${a.position.coins.map((c) => `${short(c.fees_uncollected)} ${c.symbol}`).join(" + ")} (${m(e.of_which_fees)})`;
   const both = `${m(e.net)} after gas${e.rewards_sold ? " and with the rewards sold" : ""}`, gas = `gas ${e.gas === null ? "unknown" : m(e.gas)} (${e.gas_how}), rewards to sell: ${e.rewards_sold === null ? "no quote" : e.rewards_sold === 0 ? "none" : `${short(a.position.reward!.uncollected)} ${a.position.reward!.symbol} for ${m(e.rewards_sold)} (${e.rewards_route})`}`;
-  const w = a.position, given = w.staked_in ? "none, staked positions leave them to the gauge" : undefined;
+  const w = a.position, given = w.staked_in && !a.position.exchange.startsWith("Pancake") ? "none, staked positions leave them to the gauge" : undefined;
   const leave = e.asked_for === "USDC"
     ? [`IF YOU LEAVE NOW  all as USDC: ${sold}`, `  out come ${coins}`, `  ${gas}`, `  kept as the two coins: ${both}, no price impact`]
     : [`IF YOU LEAVE NOW  ${both}, as the two coins`, `  ${coins}`, `  ${gas}${e.rewards_sold ? "" : ", no price impact"}`, `  all as USDC: ${sold}`];

@@ -40,27 +40,34 @@ export class Market {
 
   /** Dollar worth of both coins of a pool as fractions of E12 per smallest unit. USDC counts as one dollar. */
   async prices(coins: [Coin, Coin], sqrt: bigint): Promise<{ rate: [Ratio, Ratio]; unit: string }> {
-    const { chain } = this, usd: Ratio = { n: E12, d: 10n ** BigInt(chain.usd.decimals) };
+    const { chain } = this, dollar = (c: Coin): Ratio => ({ n: E12, d: 10n ** BigInt(c.decimals) });
     const other = (known: 0 | 1, r: Ratio): [Ratio, Ratio] => (known === 1 ? [{ n: r.n * sqrt * sqrt, d: r.d * Q192 }, r] : [r, { n: r.n * Q192, d: r.d * sqrt * sqrt }]);
     const at = (c: Coin) => coins.findIndex((x) => same(x.address, c.address)) as -1 | 0 | 1;
-    const u = at(chain.usd), w = at(chain.native);
-    if (u >= 0) return { rate: other(u as 0 | 1, usd), unit: "USD" };
+    const w = at(chain.native);
+    for (const c of chain.dollars) if (at(c) >= 0) return { rate: other(at(c) as 0 | 1, dollar(c)), unit: "USD" };
     const eth = await this.native();
     if (w >= 0 && eth) return { rate: other(w as 0 | 1, eth), unit: "USD" };
     for (const i of [1, 0] as const) {
-      const r = (await this.worth(coins[i]!, chain.usd, usd, 5_000n)) ?? (eth && (await this.worth(coins[i]!, chain.native, eth, 5_000n)));
+      const r = (await this.dollars(coins[i]!, 5_000n)) ?? (eth && (await this.worth(coins[i]!, chain.native, eth, 5_000n))?.rate);
       if (r) return { rate: other(i, r), unit: "USD" };
     }
     return { rate: other(1, { n: E12, d: 10n ** BigInt(coins[1]!.decimals) }), unit: coins[1]!.symbol };
   }
   /** Dollars per smallest unit of the gas coin. */
-  native(): Promise<Ratio | undefined> { return this.worth(this.chain.native, this.chain.usd, { n: E12, d: 10n ** BigInt(this.chain.usd.decimals) }, 50_000n); }
+  native(): Promise<Ratio | undefined> { return this.dollars(this.chain.native, 50_000n); }
+  /** Priced in the deepest pool with any dollar coin. */
+  private async dollars(coin: Coin, least: bigint): Promise<Ratio | undefined> {
+    const got = await Promise.all(this.chain.dollars.map((c) => this.worth(coin, c, { n: E12, d: 10n ** BigInt(c.decimals) }, least)));
+    return got.filter((x) => x !== undefined).sort((a, b) => (a.deep < b.deep ? 1 : -1))[0]?.rate;
+  }
   /** The price in the deepest pool with a well known coin, if at least so many dollars of that coin are in it. */
-  private async worth(coin: Coin, base: Coin, rate: Ratio, least: bigint): Promise<Ratio | undefined> {
+  private async worth(coin: Coin, base: Coin, rate: Ratio, least: bigint): Promise<{ rate: Ratio; deep: bigint } | undefined> {
     const [p] = await this.pools(coin, base);
-    if (!p || (p.depth * rate.n) / rate.d < least * E12) return undefined;
+    if (!p) return undefined;
+    const deep = (p.depth * rate.n) / rate.d;
+    if (deep < least * E12) return undefined;
     const first = BigInt(coin.address) < BigInt(base.address);
-    return first ? { n: rate.n * p.sqrt * p.sqrt, d: rate.d * Q192 } : { n: rate.n * Q192, d: rate.d * p.sqrt * p.sqrt };
+    return { deep, rate: first ? { n: rate.n * p.sqrt * p.sqrt, d: rate.d * Q192 } : { n: rate.n * Q192, d: rate.d * p.sqrt * p.sqrt } };
   }
 
   /** The best one swap from one coin to another gives, over all supported exchanges, for exactly this amount. */
@@ -77,14 +84,16 @@ export class Market {
     });
     return best;
   }
-  /** Selling exactly this amount for USDC, directly or over the native coin. undefined: nobody buys it. */
+  /** Selling exactly this amount for USDC, directly or over the gas coin or another dollar. undefined: nobody buys it. */
   async sell(coin: Coin, amount: bigint): Promise<Sale | undefined> {
-    const { usd, native, moved } = this.chain;
+    const { usd, native, moved, dollars } = this.chain;
     const over = async (c: Coin): Promise<Sale | undefined> => {
-      const [direct, half] = await Promise.all([this.swap(c, usd, amount), same(c.address, native.address) ? undefined : this.swap(c, native, amount)]);
-      const rest = half && (await this.swap(native, usd, half.out));
-      const both = rest && { out: rest.out, gas: half.gas + rest.gas, swaps: 2, route: `${half.route}, ${rest.route}`, quoters: [...half.quoters, ...rest.quoters] };
-      return !direct || (both && both.out > direct.out) ? both : direct;
+      const over = async (hub: Coin): Promise<Sale | undefined> => {
+        const half = await this.swap(c, hub, amount), rest = half && (await this.swap(hub, usd, half.out));
+        return rest && { out: rest.out, gas: half.gas + rest.gas, swaps: 2, route: `${half.route}, ${rest.route}`, quoters: [...half.quoters, ...rest.quoters] };
+      };
+      const hubs = [native, ...dollars].filter((h) => !same(h.address, c.address) && !same(h.address, usd.address));
+      return (await Promise.all([this.swap(c, usd, amount), ...hubs.map(over)])).filter((s) => s !== undefined).sort((a, b) => (a.out < b.out ? 1 : -1))[0];
     };
     if (!moved || !same(coin.address, moved.from.address)) return over(coin);
     // The old reward coin has thin pools left, but its successor is given one to one.

@@ -4,6 +4,7 @@ import type { Hex } from "viem";
 import { COIN, factoryAbi, L1FEE, MANAGER, poolAbi } from "./abi.ts";
 import { CHAINS, SUPPORTED } from "./chains.ts";
 import type { Chain, Coin, Venue } from "./chains.ts";
+import { farmer, harvestAt, harvested } from "./farm.ts";
 import { Gap, History, TooMany } from "./history.ts";
 import type { Flow, Mark } from "./history.ts";
 import { E12, Market, same } from "./market.ts";
@@ -63,9 +64,14 @@ export async function answer(req: Request): Promise<Answer> {
   return req.kind === "id" ? byId(req, chain, rpc, now) : byPool(req, chain, rpc, now);
 }
 
+/** True when the price reads better the other way round: dollars per coin, or gas coin per coin. */
+const flipped = (chain: Chain, [a, b]: [Coin, Coin]) => {
+  const dollar = (c: Coin) => chain.dollars.some((d) => same(d.address, c.address));
+  return !dollar(b) && (dollar(a) || same(a.address, chain.native.address));
+};
 const COINS = (chain: Chain, coin: Hex): Read[] => [{ to: coin, abi: COIN, fn: "symbol" }, { to: coin, abi: COIN, fn: "decimals" }];
 function coinFrom(chain: Chain, address: Hex, symbol: unknown, decimals: unknown): Coin {
-  for (const known of [chain.usd, chain.native]) if (same(known.address, address)) return known;
+  for (const known of [...chain.dollars, chain.native]) if (same(known.address, address)) return known;
   if (typeof decimals !== "number") throw new Unsupported(`The coin ${address} does not say how many decimals it has.`);
   return { address, symbol: clean(symbol), decimals };
 }
@@ -120,7 +126,7 @@ async function finish(f: Facts): Promise<Answer> {
   const inRange = now.tick >= f.lower && now.tick < f.upper;
   const main = "unknown" in mainFact ? undefined : compare(mainFact.window, rewardMain!, mainFact.feesMax), day = "unknown" in dayFact ? undefined : compare(dayFact.window, rewardDay!, dayFact.feesMax);
   // Staked where nothing is paid any more: no swap fees and no rewards, in range or not.
-  const dry = f.gauge !== undefined && (now.paying === false || (now.paying === undefined && inRange && !("unknown" in f.day) && f.day.window.reward === 0n)), idle = !inRange || dry;
+  const dry = f.gauge !== undefined && venue.kind === "slipstream" && (now.paying === false || (now.paying === undefined && inRange && !("unknown" in f.day) && f.day.window.reward === 0n)), idle = !inRange || dry;
 
   // The verdict.
   const stop = req.stop ?? DEFAULT_STOP, kind = "unknown" in mainFact ? "entry" : mainFact.kind, from = kind === "since" ? "since your last look" : "since entry";
@@ -168,7 +174,7 @@ async function finish(f: Facts): Promise<Answer> {
   }
 
   // Prices as a person reads them: dollars per coin where there are dollars.
-  const flip = same(coins[0].address, chain.usd.address) || (same(coins[0].address, chain.native.address) && !same(coins[1].address, chain.usd.address));
+  const flip = flipped(chain, coins);
   const at = (sqrt: bigint) => {
     const x = (Number((sqrt * sqrt * 10n ** 24n) / Q192) / 1e24) * 10 ** (coins[0].decimals - coins[1].decimals) || Number(sqrt) ** 2 / 2 ** 192 * 10 ** (coins[0].decimals - coins[1].decimals);
     return Number((flip ? 1 / x : x).toPrecision(8));
@@ -235,8 +241,9 @@ async function byId(req: ById, chain: Chain, rpc: Rpc, block: number): Promise<A
   const pool = first[0] as Hex, coins: [Coin, Coin] = [coinFrom(chain, token0, first[1], first[2]), coinFrom(chain, token1, first[3], first[4])];
   const [gauge, feeRead] = await Promise.all([gaugeOf(rpc, venue, pool, block), rpc.read(block, [{ to: pool, abi: poolAbi(venue), fn: "fee" }])]);
   const staked = gauge !== undefined && same(owner, gauge.gauge), place: Place = { venue, pool, lower, upper, ...(gauge ? { gauge: gauge.gauge, voter: gauge.voter } : {}) };
-  if (staked && (await stranded(rpc, venue, gauge, req.id, block))) throw new BadRequest(`#${req.id} lies in the gauge ${gauge.gauge}, but was sent there by a plain transfer instead of being staked. The gauge does not know whose it is, so it earns nothing and I see no way to take it out.`);
-  const history = new History(rpc, venue, req.id, gauge?.gauge);
+  const chef = venue.farm !== undefined, given = staked && !chef;
+  if (staked && (chef ? !(await farmer(rpc, venue, req.id, block)) : await stranded(rpc, venue, gauge, req.id, block))) throw new BadRequest(`#${req.id} lies in the staking contract ${gauge.gauge}, but was sent there by a plain transfer instead of being staked. The contract does not know whose it is, so it earns nothing and I see no way to take it out.`);
+  const history = new History(rpc, venue, req.id, chef ? undefined : gauge?.gauge);
   const states = (b: number) => stateOf(rpc, place, req.id, b);
   const reason = (e: unknown) => {
     if (e instanceof NoArchive) return "no free node has the old chain state for it";
@@ -253,23 +260,25 @@ async function byId(req: ById, chain: Chain, rpc: Rpc, block: number): Promise<A
   const exit = exitCalls(req.id, owner, liquidity, nowTime);
   const [now, blockDay, blockSince, checked] = await Promise.all([
     states(block), rpc.blockAt(nowTime - DAY, head), req.since === undefined ? undefined : rpc.blockAt(req.since, head),
-    staked ? stakerOf(rpc, venue, gauge, req.id, block).then(async (who) => {
+    staked ? (chef ? farmer(rpc, venue, req.id, block) : stakerOf(rpc, venue, gauge, req.id, block)).then(async (who) => {
       if (!who) return {};
-      const [run, says] = await Promise.all([simulateUnstake(rpc, venue, gauge, req.id, who, exitCalls(req.id, who, liquidity, nowTime), block), earnedSays(rpc, venue, gauge, req.id, who, block)]);
+      const [run, says] = await Promise.all([simulateUnstake(rpc, venue, gauge, req.id, who, exitCalls(req.id, who, liquidity, nowTime), block), chef ? harvestAt(rpc, venue, req.id, [block]).then(([x]) => x) : earnedSays(rpc, venue, gauge, req.id, who, block)]);
       return { coins: run?.coins, gas: run?.gas, says };
     }).catch((e) => { if (e instanceof NoArchive || e instanceof RpcDown) return {}; throw e; })
       : Promise.all([simulate(rpc, venue, owner, exit, block), exitGas(rpc, venue, owner, exit)]).then(([c, g]) => ({ coins: c, gas: g, says: undefined })),
   ]) as [State, number, number | undefined, { coins?: Pair; gas?: bigint; says?: bigint }];
-  const feesNow = uncollected(now, lower, upper, staked), principalNow = amountsFor(liquidity, now.sqrt, lower, upper);
-  const reward = staked ? await rewardNow(rpc, place, gauge, req.id, now) : { now: 0n, lost: 0n };
+  const feesNow = uncollected(now, lower, upper, given), principalNow = amountsFor(liquidity, now.sqrt, lower, upper);
+  const reward = given ? await rewardNow(rpc, place, gauge, req.id, now) : { now: chef && staked ? (checked.says ?? (await harvestAt(rpc, venue, req.id, [block]))[0]!) : 0n, lost: 0n };
 
   /** The comparison since the end of a block, or since the beginning when there was nothing yet. */
   const since = async (from: number, moves: Promise<{ marks: Mark[]; flows: Flow[] }>): Promise<{ window: Window; block: number; begun: boolean }> => {
+    const cake = chef ? Promise.all([harvested(rpc, venue, req.id, from, block), from > 0 ? harvestAt(rpc, venue, req.id, [from]).then(([x]) => x!) : 0n]) : undefined;
+    cake?.catch(() => {});
     const [start, mark, all] = await Promise.all([from > 0 ? states(from).catch((e) => { if (e instanceof BadRequest) return undefined; throw e; }) : undefined, history.at(from), moves]);
     const list = all.flows.filter((f) => f.block > from), had = start?.stored;
     if (list.reduce((s, f) => s + (f.kind === "in" ? f.liquidity : f.kind === "out" ? -f.liquidity : 0n), had?.liquidity ?? 0n) !== liquidity) throw new Gap("the logs I found do not add up to the liquidity of now");
-    const earned = gauge ? await rewardBetween(rpc, place, gauge, req.id, mark, start, all.marks.filter((m) => m.block > from), now, reward.lost) : 0n;
-    const window = windowOf(had ? amountsFor(had.liquidity, start!.sqrt, lower, upper) : [0n, 0n], had ? uncollected(start!, lower, upper, mark.staked) : [0n, 0n], list, principalNow, feesNow, earned);
+    const earned = cake ? await cake.then(([paid, owed]) => paid + reward.now - owed) : gauge ? await rewardBetween(rpc, place, gauge, req.id, mark, start, all.marks.filter((m) => m.block > from), now, reward.lost) : 0n;
+    const window = windowOf(had ? amountsFor(had.liquidity, start!.sqrt, lower, upper) : [0n, 0n], had ? uncollected(start!, lower, upper, mark.staked && !chef) : [0n, 0n], list, principalNow, feesNow, earned);
     return { window, block: had ? from : (list[0]?.block ?? from), begun: !had };
   };
   // Two searches side by side: the last day, and everything before it back to the entry or to the buyer's time.
@@ -294,7 +303,7 @@ async function byId(req: ById, chain: Chain, rpc: Rpc, block: number): Promise<A
   if (simulated && (!staked || says !== undefined)) {
     const mine = add(principalNow, feesNow);
     simulationOk = near(mine[0], simulated[0]) && near(mine[1], simulated[1]) && (says === undefined || near(reward.now, says));
-    simulation = simulationOk ? `the contract's own exit, simulated at this block, pays the same${staked ? ", and the gauge owes the same reward" : ""}` : "the contract's own simulated exit pays something else";
+    simulation = simulationOk ? `the contract's own exit, simulated at this block, pays the same${!staked ? "" : chef ? ", with the CAKE its harvest pays" : ", and the gauge owes the same reward"}` : "the contract's own simulated exit pays something else";
   }
   return finish({
     req, chain, venue, rpc, coins, pool, fee: feeRead[0] ?? 0, lower, upper, liquidity, now, nowTime, feesNow, rewardNow: reward.now, main, day, ...(staked ? { gauge: gauge.gauge } : {}),
@@ -302,7 +311,7 @@ async function byId(req: ById, chain: Chain, rpc: Rpc, block: number): Promise<A
     simulation, simulationOk, doubts: simulationOk === null ? [{ level: "MEDIUM", why: simulation }] : [],
     notKnown: [...(note ? [note] : []), ...(reward.lost > 0n ? [`Leaving this soon after staking forfeits ${decimal(reward.lost, venue.reward!.decimals)} ${venue.reward!.symbol}, already left out.`] : []),
       ...(history.blurred ? ["These older gauges keep no staking time: unstaking and staking again between my samples of the history would be missed."] : [])],
-    contracts: { position_manager: venue.manager, factory: venue.factory, pool, ...(staked ? { gauge: gauge.gauge } : {}) },
+    contracts: { position_manager: venue.manager, factory: venue.factory, pool, ...(staked ? { [chef ? "farm" : "gauge"]: gauge.gauge } : {}) },
     next: (tail) => `${chain.name} ${venue.id} #${req.id} since ${iso(nowTime)}${tail}`,
   });
 }
@@ -334,11 +343,11 @@ async function byPool(req: ByPool, chain: Chain, rpc: Rpc, block: number): Promi
   if (!venue) throw new Unsupported(`This pool belongs to the factory ${factory}. Supported now: ${SUPPORTED}.`);
   const meta = await rpc.read(block, [{ to: venue.factory, abi: factoryAbi(venue), fn: "getPool", args: [token0, token1, venue.kind === "slipstream" ? spacing : fee] }, ...COINS(chain, token0), ...COINS(chain, token1)]);
   if (!meta[0] || !same(meta[0], pool)) throw new BadRequest(`${venue.name} does not know the pool ${pool}. It only says that it is one.`);
+  if (req.staked && venue.farm) throw new Unsupported(`${venue.name} with "staked" needs the token ID, the farm keeps CAKE by token. The swap fees are the same staked or not: leave "staked" out to get everything but CAKE.`);
   const gauge = await gaugeOf(rpc, venue, pool, block);
   if (req.staked && !gauge) throw new BadRequest(venue.kind === "slipstream" ? "This pool has no gauge, so nothing can be staked in it." : `${venue.name} has no staking. Leave "staked" out.`);
   const coins: [Coin, Coin] = [coinFrom(chain, token0, meta[1], meta[2]), coinFrom(chain, token1, meta[3], meta[4])];
-  const usdAt = coins.findIndex((c) => same(c.address, chain.usd.address)), ethAt = coins.findIndex((c) => same(c.address, chain.native.address));
-  const flip = usdAt === 0 || (ethAt === 0 && usdAt < 0);
+  const flip = flipped(chain, coins);
 
   // The range, on ticks this pool can use.
   let lower: number, upper: number;
@@ -421,6 +430,7 @@ async function byPool(req: ByPool, chain: Chain, rpc: Rpc, block: number): Promi
     catch (e) { if (!(e instanceof NoArchive)) throw e; day = { unknown: "no free node has the old chain state for it" }; }
   }
   if (venue.kind === "slipstream" && !req.staked) notKnown.push(gauge ? 'Counted as not staked: swap fees, no AERO. If it is staked, add the word "staked".' : "This pool has no gauge, so there are swap fees only.");
+  if (venue.farm) notKnown.push("CAKE from staking is not in it. It takes the token ID.");
   notKnown.push(req.staked ? "Counted as staked from the entry on and never claimed. Deposits or withdrawals after the entry are not seen without a token ID." : "Fees are counted as if never collected. Deposits or withdrawals after the entry are not seen without a token ID.");
   return finish({
     ...base, liquidity, feesNow: whole.lo, rewardNow: whole.reward, main: { window: whole.window, ...(whole.feesMax ? { feesMax: whole.feesMax } : {}), kind: "entry", time: req.since, block: start.block }, day,

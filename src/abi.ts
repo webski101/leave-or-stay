@@ -53,6 +53,11 @@ export const AERO_GAUGE = parseAbi([
   "function projectedCumulativeRewardShare(address) view returns (uint256)", "function effectivePenaltyConfig(address) view returns (uint256 minStakeBlocks, uint256 penaltyRate)", "function referralConfig(address) view returns (address, uint256)",
   "event Deposit(address indexed caller, address indexed user, uint256 indexed tokenId, uint128 liquidity)",
 ]);
+export const CHEF = parseAbi([
+  "function userPositionInfos(uint256) view returns (uint128 liquidity, uint128 boostLiquidity, int24 lower, int24 upper, uint256 growth, uint256 reward, address user, uint256 pid, uint256 boost)",
+  "function harvest(uint256 tokenId, address to) returns (uint256 reward)", "function withdraw(uint256 tokenId, address to) returns (uint256 reward)", "function pendingCake(uint256) view returns (uint256)",
+  "event Harvest(address indexed sender, address to, uint256 indexed pid, uint256 indexed tokenId, uint256 reward)",
+]);
 export const MIGRATION = parseAbi(["function paused() view returns (bool)", "function remaining() view returns (uint256)"]);
 export const CLOCK = parseAbi(["function getCurrentBlockTimestamp() view returns (uint256)"]);
 export const L1FEE = parseAbi(["function getL1FeeUpperBound(uint256) view returns (uint256)"]);

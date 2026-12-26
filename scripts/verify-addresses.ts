@@ -10,7 +10,7 @@ for (const chain of Object.values(CHAINS)) {
   for (const v of chain.venues) list.push([`${v.name} factory`, v.factory], [`${v.name} position manager`, v.manager, v.factory], [`${v.name} quoter`, v.quoter, v.factory]);
   const code = await rpc.many(list.map(([, a]) => ({ method: "eth_getCode", params: [a, `0x${block.toString(16)}`] })));
   const said = await rpc.read(block, list.map(([, to]) => ({ to, abi: ABI, fn: "factory" })));
-  list.forEach(([name, a, want], i) => console.log(`| ${chain.name} | ${name} | ${a} | ${((code[i] as { ok: string }).ok.length - 2) / 2} | ${want ? (String(said[i]).toLowerCase() === want.toLowerCase() ? "yes" : `NO: ${said[i]}`) : "-"} |`));
+  list.forEach(([name, a, want], i) => console.log(`| ${chain.name} | ${name} | ${a} | ${((code[i] as { ok: string }).ok.length - 2) / 2} | ${want ? (String(said[i]).toLowerCase() === want.toLowerCase() ? "yes" : said[i] === undefined ? "has no factory(), checked by its quotes" : `NO: ${said[i]}`) : "-"} |`));
   const coins = await rpc.read(block, [chain.usd, chain.native].flatMap((c) => [{ to: c.address, abi: ABI, fn: "symbol" }, { to: c.address, abi: ABI, fn: "decimals" }]));
   console.log(`\nCoins on ${chain.name} say: ${coins.join(", ")}\n`);
 }
