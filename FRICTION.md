@@ -81,3 +81,11 @@ Only problems that really happened, with the command, the error and the fix. Tim
 17. **Render could not read a private repository.**
     `POST /v1/services` -> 400 `passed in repository URL is invalid or unfetchable`.
     Fix: give Render's GitHub app access to it, or make it public. It is public now.
+
+18. **`quietbill setup --send` made two transactions where its text speaks of one registration.**
+    `setup` said `registers this address in the pool's keystore, about 0.0000175 BNB`. Sent were 0x5eabb0e1... and 0x620ec08e..., together 0.0000162 BNB, so the price was right. Right after them it still said `registered: false`; the shop opened less than 30 seconds later.
+    Fix: none needed, the start script asks again until it says `true`.
+
+19. **The container did not stop cleanly.**
+    `[FATAL tini (1)] Unexpected error when forwarding signal: 'Operation not permitted'` at each new deploy: tini ran as root without the right to signal processes of the normal user.
+    Fix: start tini as that same user. The next deploy will show whether it is gone.

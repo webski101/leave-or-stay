@@ -447,3 +447,21 @@ With a throwaway wallet that was never funded, and a stand-in that says "registe
 | Five requests at once, two at a time | all answered, 3.6 to 15.1 seconds |
 | Backup, opened again | same key; with a wrong password it does not open |
 | Memory | 206 MB idle, about 100 MB more for each answer |
+
+## The shop, live
+
+https://stay-or-leave-jjn7.onrender.com, 2026-12-26, 05:52 to 05:58 UTC. **No purchase has been made yet**, so paying and collecting an answer through the public address is not tested by us.
+
+| Check | Result |
+|---|---|
+| Registration | two transactions, both successful, blocks 141547703 and 141547705, 0.0000162 BNB together |
+| Quiet Bill's own check of the public address | our bill, price, uses and wallet right |
+| Payment header of 8, 16 and 30 kB through Render | reaches our proxy (tried while the shop was still closed) |
+| 90 requests over one connection | 16 bills, 74 times 429 |
+| The same with a faked `X-Forwarded-For` or `True-Client-IP` in each | 12 and 11 bills, the rest 429 |
+| The same with a faked `CF-Connecting-IP` | all refused with 403 before they reach us |
+| 90 requests from many addresses at once | 90 bills |
+| The sold command on the server | full answers: Base 5.6 s, BNB Chain 3.6 s |
+| Check of the public address by the server | first one at 05:56:21: 402 with our bill |
+| Wallet after three restarts | same address |
+| Memory | 147 MB at most in the first minutes, 512 MB there are |

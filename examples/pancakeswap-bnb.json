@@ -1,6 +1,6 @@
 {
  "verdict": "STAY",
- "headline": "8.908% ahead of holding ($43.53) since entry",
+ "headline": "8.914% ahead of holding ($43.56) since entry",
  "rule": "LEAVE if more than 2% behind holding since entry. Else STAY. (your stop)",
  "unit": "USD",
  "position": {
@@ -14,7 +14,7 @@
   "reward": {
    "symbol": "CAKE",
    "address": "0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82",
-   "uncollected": "8.344049427640015466"
+   "uncollected": "8.348643024888296149"
   },
   "coins": [
    {
@@ -37,13 +37,13 @@
   "block": 131606938
  },
  "against_holding": {
-  "value": 43.53,
-  "percent": 8.908,
+  "value": 43.56,
+  "percent": 8.914,
   "price_loss": -2.74,
   "fees": 33.8,
-  "rewards": 12.46,
+  "rewards": 12.49,
   "holding": 488.6,
-  "position": 532.13,
+  "position": 532.16,
   "taken_out_earlier": 0
  },
  "range": {
@@ -63,31 +63,31 @@
   "asked_for": "both coins",
   "coins_value": 519.67,
   "of_which_fees": 33.8,
-  "rewards_sold": 12.46,
+  "rewards_sold": 12.49,
   "rewards_route": "CAKE>WBNB on PancakeSwap, WBNB>USDC on PancakeSwap",
-  "gas": 0.022,
+  "gas": 0.0214,
   "gas_how": "estimated for this position",
-  "net": 532.11,
+  "net": 532.14,
   "to_usdc": {
-   "net": 531.05,
+   "net": 531.08,
    "price_impact_and_fee_percent": 0.201,
    "route": "USDT>USDC on Uniswap, INTCB>USDT on PancakeSwap, USDT>USDC on Uniswap"
   }
  },
  "last_24h": {
   "hours": 24,
-  "fees": 0.0231,
-  "price_loss": -0.0205,
-  "rewards": 0.2126,
-  "net": 0.2152,
-  "percent": 0.044
+  "fees": 0.0228,
+  "price_loss": -0.0194,
+  "rewards": 0.2129,
+  "net": 0.2163,
+  "percent": 0.045
  },
  "proof": {
   "chain_id": 56,
   "entry_block": 131606938,
   "since_block": null,
-  "block": 141542109,
-  "time": "2026-12-26 05:10:34 UTC",
+  "block": 141548307,
+  "time": "2026-12-26 05:57:04 UTC",
   "rpc": [
    "bnb-mainnet.g.alchemy.com",
    "bsc-mainnet.public.blastapi.io",
@@ -110,6 +110,6 @@
  "not_known": [
   "Coins taken out earlier count as still held. Gas already spent and taxes are not in it. The past says nothing about tomorrow's price."
  ],
- "next_request": "bnb pancakeswap #7754294 since 2026-12-26 05:10:34 stop 2% json",
+ "next_request": "bnb pancakeswap #7754294 since 2026-12-26 05:57:04 stop 2% json",
  "note": "A calculation from chain data, not financial advice."
 }

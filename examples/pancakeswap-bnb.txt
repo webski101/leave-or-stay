@@ -1,19 +1,19 @@
-STAY: 8.908% ahead of holding ($43.53) since entry
+STAY: 8.914% ahead of holding ($43.55) since entry
 Rule: LEAVE if more than 2% behind holding since entry. Else STAY. (your stop)
 A calculation from chain data, not financial advice.
 
 POSITION  PancakeSwap v3 on bnb #7754294, USDT/INTCB 0.25%, staked
-AGAINST HOLDING  +$43.53 (+8.908%) since entry 2026-11-04 10:13:56 UTC
-  position $532.13 with all fees and rewards, holding $488.60, both at today's price
-  price loss -$2.74, fees +$33.80, rewards +$12.46
+AGAINST HOLDING  +$43.55 (+8.914%) since entry 2026-11-04 10:13:56 UTC
+  position $532.16 with all fees and rewards, holding $488.60, both at today's price
+  price loss -$2.74, fees +$33.80, rewards +$12.49
 RANGE  in range, price 56.532875 USDT per INTCB
   lower edge 42.940353 (-24.04%), upper edge 69.047057 (+22.14%)
-IF YOU LEAVE NOW  $532.11 after gas and with the rewards sold, as the two coins
+IF YOU LEAVE NOW  $532.13 after gas and with the rewards sold, as the two coins
   279.134 USDT + 3.65684 INTCB, plus fees 16.8126 USDT + 0.300486 INTCB ($33.80)
-  gas $0.0214 (estimated for this position), rewards to sell: 8.34404 CAKE for $12.46 (CAKE>WBNB on PancakeSwap, WBNB>USDC on PancakeSwap)
-  all as USDC: $531.05 after gas, 0.201% worse than the pool price (USDT>USDC on Uniswap, INTCB>USDT on PancakeSwap, USDT>USDC on Uniswap)
-LAST 24 HOURS  +$0.2153 (+0.044%) against holding: fees +$0.0231, rewards +$0.2127, price loss -$0.0205
-PROOF  chain 56, entry block 131606938, read at block 141542100, 2026-12-26 05:10:30 UTC
+  gas $0.0213 (estimated for this position), rewards to sell: 8.34864 CAKE for $12.49 (CAKE>USDT on PancakeSwap, USDT>USDC on Uniswap)
+  all as USDC: $531.08 after gas, 0.201% worse than the pool price (USDT>USDC on Uniswap, INTCB>USDT on PancakeSwap, USDT>USDC on Uniswap)
+LAST 24 HOURS  +$0.2163 (+0.045%) against holding: fees +$0.0228, rewards +$0.2129, price loss -$0.0194
+PROOF  chain 56, entry block 131606938, read at block 141548297, 2026-12-26 05:57:00 UTC
   RPC bnb-mainnet.g.alchemy.com
   position manager 0x46A15B0b27311cedF172AB29E4f4766fbE7F4364
   factory 0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865
@@ -23,4 +23,4 @@ PROOF  chain 56, entry block 131606938, read at block 141542100, 2026-12-26 05:1
   quoter of Uniswap v3 0x78D78E420Da98ad378D7799bE8f4AF69033EB077
 CONFIDENCE  HIGH: entry, fees and exit all read from the chain, the contract's own exit, simulated at this block, pays the same, with the CAKE its harvest pays
 NOT KNOWN  Coins taken out earlier count as still held. Gas already spent and taxes are not in it. The past says nothing about tomorrow's price.
-NEXT TIME  bnb pancakeswap #7754294 since 2026-12-26 05:10:30 stop 2%
+NEXT TIME  bnb pancakeswap #7754294 since 2026-12-26 05:57:00 stop 2%
