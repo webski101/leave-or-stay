@@ -1,5 +1,5 @@
 # What is sold. Do not change a letter while the shop is open: Quiet Bill then refuses bills that are paid but not yet collected.
 PRICE=0.0009
 USES=100
-TEXT='Stay or Leave: is your liquidity position beating holding, and what would you get if you left now'
+TEXT='Stay or Leave: is your liquidity position beating holding, and what would you get if you left now. Uniswap v3, PancakeSwap v3, Aerodrome, Aero on Base and BNB Chain. Send: base uniswap #123 stop 2%'
 COMMAND=stay-or-leave
