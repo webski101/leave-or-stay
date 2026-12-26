@@ -16,12 +16,24 @@ const multicall = parseAbi(["function aggregate3((address target, bool allowFail
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const hex = (n: number) => `0x${n.toString(16)}` as Hex;
 const PRUNED = /archive|pruned|missing trie|historical state|header not found|unknown block|block not found|state .*not available|Unknown state/i;
+/** This node will never do it. */
+const CANNOT = /method not (found|available|supported)|does not exist\/is not available|not available on this plan|unsupported method|only core evm|is not whitelisted/i;
 
 interface Node { url: string; host: string; batch: number; receipts: boolean; rank: number; /** Not asked before this time. */ rest: number; strikes: number }
-interface LogFilter { address: string; fromBlock: string; topics: [string[], string] }
+interface LogFilter { address: string; fromBlock: string; topics: (string | string[] | null)[] }
 /** The same logs out of the receipts of the whole block, for a node that refuses eth_getLogs. */
 const logsIn = (receipts: any[], f: LogFilter) => receipts.flatMap((r) => r.logs ?? []).filter((l: any) =>
-  l.address.toLowerCase() === f.address.toLowerCase() && f.topics[0].includes(l.topics[0]) && l.topics[1] === f.topics[1]);
+  l.address.toLowerCase() === f.address.toLowerCase() && f.topics.every((t, i) => t === null || (Array.isArray(t) ? t.includes(l.topics[i]) : t === l.topics[i])));
+
+const pack = (reads: Read[]) => encodeFunctionData({ abi: multicall, functionName: "aggregate3", args: [reads.map((r) => ({ target: r.to, allowFailure: true, callData: encodeFunctionData({ abi: r.abi as Abi, functionName: r.fn, args: r.args ?? [] } as any) }))] });
+/** `undefined` where the contract said no. */
+function unpack(reads: Read[], raw: Hex): any[] {
+  if (raw === "0x") return reads.map(() => undefined); // before the chain had this helper contract, so also before every pool
+  return decodeFunctionResult({ abi: multicall, functionName: "aggregate3", data: raw }).map((r, i) => {
+    if (!r.success || r.returnData === "0x") return undefined;
+    try { return decodeFunctionResult({ abi: reads[i]!.abi as Abi, functionName: reads[i]!.fn, data: r.returnData } as any); } catch { return undefined; }
+  });
+}
 
 export class Rpc {
   readonly used = new Set<string>();
@@ -42,7 +54,7 @@ export class Rpc {
   async many(asks: Ask[]): Promise<Got[]> {
     const out: (Got | undefined)[] = asks.map(() => undefined), why = asks.map(() => new Map<string, string>());
     let open = asks.map((_, i) => i);
-    const can = (n: Node, i: number) => !PRUNED.test(why[i]!.get(n.host) ?? ""); // a node without that block will not have it a second later
+    const can = (n: Node, i: number) => { const w = why[i]!.get(n.host) ?? ""; return !PRUNED.test(w) && !CANNOT.test(w); }; // a node without that block will not have it a second later
     while (open.length && this.left() > 200) {
       const lost = open.find((i) => !this.nodes.some((n) => can(n, i)));
       if (lost !== undefined) throw new NoArchive(`${asks[lost]!.method}: ${[...why[lost]!].map((x) => x.join(" ")).join("; ")}`);
@@ -71,7 +83,7 @@ export class Rpc {
   private async send(node: Node, ids: number[], asks: Ask[], out: (Got | undefined)[], why: Map<string, string>[]) {
     const { host } = node;
     let busy = false;
-    const fail = (i: number, text: string) => { why[i]!.set(host, text.slice(0, 90)); if (!PRUNED.test(text)) busy = true; };
+    const fail = (i: number, text: string) => { why[i]!.set(host, text.slice(0, 90)); if (!PRUNED.test(text) && !CANNOT.test(text)) busy = true; };
     this.requests++;
     const receipts = node.receipts && asks[ids[0]!]!.method === "eth_getLogs";
     try {
@@ -89,7 +101,7 @@ export class Rpc {
         const result = receipts && Array.isArray(a?.result) ? logsIn(a.result, asks[i]!.params[0] as LogFilter) : a?.result;
         if (result !== undefined && result !== null && (asks[i]!.good?.(result) ?? true)) { out[i] = { ok: result }; this.used.add(host); }
         else if (a?.error && (a.error.code === 3 || /execution reverted/i.test(a.error.message ?? ""))) { out[i] = { revert: true }; this.used.add(host); }
-        else fail(i, a?.error?.message ?? (a?.result === null ? "unknown block" : a?.result ? "an empty answer" : `HTTP ${res.status}`));
+        else fail(i, a?.error?.message ?? (a?.result === null ? "unknown block" : a?.result ? "an empty answer" : `HTTP ${res.status} ${answers === undefined ? text.slice(0, 60) : ""}`));
       }
     } catch (e) {
       ids.forEach((i) => fail(i, (e as Error).name));
@@ -101,16 +113,24 @@ export class Rpc {
     if ("revert" in got) throw new Error(`${method} reverted`);
     return got.ok;
   }
-  /** Many contract reads at one block, in one call. `undefined` where the contract said no. */
-  async read(block: number, reads: Read[]): Promise<any[]> {
-    const calls = reads.map((r) => ({ target: r.to, allowFailure: true, callData: encodeFunctionData({ abi: r.abi as Abi, functionName: r.fn, args: r.args ?? [] } as any) }));
-    const raw = await this.one("eth_call", [{ to: MULTICALL, data: encodeFunctionData({ abi: multicall, functionName: "aggregate3", args: [calls] }) }, hex(block)]);
-    if (raw === "0x") return reads.map(() => undefined); // before the chain had this helper contract, so also before every pool
-    const results = decodeFunctionResult({ abi: multicall, functionName: "aggregate3", data: raw });
-    return results.map((r, i) => {
-      if (!r.success || r.returnData === "0x") return undefined;
-      try { return decodeFunctionResult({ abi: reads[i]!.abi as Abi, functionName: reads[i]!.fn, data: r.returnData } as any); } catch { return undefined; }
+  /** Many contract reads at one block, in one call. */
+  async read(block: number, reads: Read[]): Promise<any[]> { return (await this.readAt([block], reads))[0]!; }
+  /** The same reads at many blocks. */
+  async readAt(blocks: number[], reads: Read[]): Promise<any[][]> {
+    return blocks.length && reads.length ? this.reads(blocks.map((block) => ({ block, reads }))) : blocks.map(() => []);
+  }
+  private async reads(jobs: { block: number; reads: Read[] }[]): Promise<any[][]> {
+    const got = await this.many(jobs.map(({ block, reads }) => ({ method: "eth_call", params: [{ to: MULTICALL, data: pack(reads) }, hex(block)] })));
+    return got.map((g, i) => {
+      if ("revert" in g) throw new Error("the helper contract reverted");
+      return unpack(jobs[i]!.reads, g.ok);
     });
+  }
+  /** Reads too heavy for one call, spread over several. */
+  async heavy(block: number, reads: Read[], each: number): Promise<any[]> {
+    const parts: Read[][] = [];
+    for (let i = 0; i < reads.length; i += each) parts.push(reads.slice(i, i + each));
+    return (await this.reads(parts.map((p) => ({ block, reads: p })))).flat();
   }
   async time(block: number): Promise<number> {
     return Number((await this.one("eth_getBlockByNumber", [hex(block), false])).timestamp);

@@ -1,37 +1,64 @@
-// Ground truth: my fee sum against the contract's own collect(), simulated by eth_call from the owner at the same block.
-// node scripts/verify-fees.ts [how many] ; picks live positions at random out of all that exist.
+// Ground truth at one block. Swap fees against the contract's own collect(), simulated from the owner. Staked: the reward against the gauge's own earned(),
+// and against the coins that arrive when unstaking and withdrawing are simulated.   node scripts/verify-fees.ts EXCHANGE [how many] [staked]
 import { decodeFunctionResult, encodeFunctionData, parseAbi } from "viem";
-import { MANAGER, FACTORY, POOL } from "../src/abi.ts";
-import { uncollected } from "../src/answer.ts";
+import { factoryAbi, MANAGER, poolAbi } from "../src/abi.ts";
+import { exitCalls } from "../src/answer.ts";
 import { CHAINS } from "../src/chains.ts";
+import type { ChainName } from "../src/chains.ts";
+import { same } from "../src/market.ts";
 import { hex, Rpc } from "../src/rpc.ts";
-const want = Number(process.argv[2] ?? 12), chain = CHAINS.base, venue = chain.venues[0]!, rpc = new Rpc(chain, 55_000);
-const MORE = parseAbi(["function totalSupply() view returns (uint256)", "function tokenByIndex(uint256) view returns (uint256)"]);
-const block = Number(await rpc.one("eth_blockNumber", [])) - 5;
-const [supply] = await rpc.read(block, [{ to: venue.manager, abi: MORE, fn: "totalSupply" }]);
-const max = (1n << 128n) - 1n, rows: string[] = [];
-const picks = Array.from({ length: 700 }, (_, i) => supply - 1n - BigInt(Math.floor(Math.random() * (i % 2 ? 20_000 : 600_000))));
-const ids: bigint[] = (await rpc.read(block, picks.map((i) => ({ to: venue.manager, abi: MORE, fn: "tokenByIndex", args: [i] })))).filter((x) => x !== undefined);
-const all = await rpc.read(block, ids.flatMap((id) => [{ to: venue.manager, abi: MANAGER, fn: "positions", args: [id] }, { to: venue.manager, abi: MANAGER, fn: "ownerOf", args: [id] }]));
-const live = ids.map((id, i) => ({ id, p: all[2 * i], owner: all[2 * i + 1] })).filter((x) => x.p?.[7] > 0n);
-let bad = 0, n = 0, inside = 0;
-for (let k = 0; k < live.length && n < want; k++) {
-  const { id, p, owner } = live[k]!;
-  const [pool] = await rpc.read(block, [{ to: venue.factory, abi: FACTORY, fn: "getPool", args: [p[2], p[3], p[4]] }]);
-  const r = await rpc.read(block, [...["slot0", "liquidity", "feeGrowthGlobal0X128", "feeGrowthGlobal1X128"].map((fn) => ({ to: pool, abi: POOL, fn })), { to: pool, abi: POOL, fn: "ticks", args: [p[5]] }, { to: pool, abi: POOL, fn: "ticks", args: [p[6]] }]);
-  const e = (t: any) => ({ gross: t[0], outside: [t[2], t[3]] as [bigint, bigint], on: t[7] });
-  const mine = uncollected({ block, sqrt: r[0][0], tick: r[0][1], depth: r[1], global: [r[2], r[3]], lower: e(r[4]), upper: e(r[5]), stored: { liquidity: p[7], inside: [p[8], p[9]], owed: [p[10], p[11]] } }, p[5], p[6]);
-  const data = encodeFunctionData({ abi: MANAGER, functionName: "collect", args: [{ tokenId: id, recipient: owner, amount0Max: max, amount1Max: max }] });
-  const got = (await rpc.many([{ method: "eth_call", params: [{ from: owner, to: venue.manager, data }, hex(block)] }]))[0]!;
-  const side = r[0][1] < p[5] ? "below" : r[0][1] >= p[6] ? "above" : "inside";
-  if ("revert" in got) { rows.push(`| ${id} | ${side} | ${mine.join(" / ")} | collect() reverted | not compared |`); n++; continue; }
-  const real = decodeFunctionResult({ abi: MANAGER, functionName: "collect", data: got.ok });
-  if (real[0] + real[1] === 0n) continue; // nothing earned says nothing
-  if (side === "inside" && inside++ >= want / 2) continue; // at least half of the sample is out of range
-  const off = Math.max(...[0, 1].map((i) => (real[i] === mine[i] ? 0 : Math.abs(Number(real[i]! - mine[i]!)) / Math.max(1, Number(real[i])))));
-  if (off > 0.001) bad++;
-  n++;
-  rows.push(`| ${id} | ${side} | ${mine.join(" / ")} | ${real.join(" / ")} | ${(off * 100).toFixed(6)}% |`);
+import { earnedSays, rewardNow, simulateUnstake, stakerOf, stranded } from "../src/stake.ts";
+import { gaugeOf, stateOf, uncollected } from "../src/state.ts";
+const [name = "uniswap", many = "12", wantStaked, on = "base"] = process.argv.slice(2), want = Number(many);
+const chain = CHAINS[on as ChainName], venue = chain.venues.find((v) => v.id === name)!, rpc = new Rpc(chain, 55_000);
+const MORE = parseAbi(["function totalSupply() view returns (uint256)", "function tokenByIndex(uint256) view returns (uint256)", "function balanceOf(address) view returns (uint256)", "function tokenOfOwnerByIndex(address,uint256) view returns (uint256)", "function allPools(uint256) view returns (address)", "function gauge() view returns (address)"]);
+const block = Number(await rpc.one("eth_blockNumber", [])) - 5, max = (1n << 128n) - 1n, to = venue.manager, pick = (n: number) => Math.floor(Math.random() * n);
+let ids: bigint[];
+if (wantStaked === "staked") {
+  // The tokens the gauges of the first 400 pools own.
+  const pools = (await rpc.read(block, Array.from({ length: 400 }, (_, i) => ({ to: venue.factory, abi: MORE, fn: "allPools", args: [BigInt(i)] })))).filter(Boolean);
+  const gauges = (await rpc.read(block, pools.map((p) => ({ to: p, abi: MORE, fn: "gauge" })))).filter((g) => g && BigInt(g) !== 0n);
+  const n = await rpc.read(block, gauges.map((g) => ({ to, abi: MORE, fn: "balanceOf", args: [g] })));
+  const some = gauges.map((g, i) => ({ g, n: Number(n[i] ?? 0) })).filter((x) => x.n > 0).sort(() => Math.random() - 0.5).slice(0, 40);
+  ids = (await rpc.read(block, some.map((x) => ({ to, abi: MORE, fn: "tokenOfOwnerByIndex", args: [x.g, BigInt(pick(x.n))] })))).filter((x) => x !== undefined);
+} else {
+  const [supply] = await rpc.read(block, [{ to, abi: MORE, fn: "totalSupply" }]);
+  ids = (await rpc.read(block, Array.from({ length: 700 }, (_, i) => ({ to, abi: MORE, fn: "tokenByIndex", args: [supply - 1n - BigInt(pick(Math.min(Number(supply), i % 2 ? 20_000 : 600_000)))] })))).filter((x) => x !== undefined);
 }
-console.log(`${venue.name} on ${chain.title}, block ${block}, ${n} positions, ${bad} off by more than 0.1%\n| Token | Price against range | My sum (token0 / token1, raw) | collect() | Difference |\n|---|---|---|---|---|\n${rows.join("\n")}`);
+const all = await rpc.read(block, ids.flatMap((id) => [{ to, abi: MANAGER, fn: "positions", args: [id] }, { to, abi: MANAGER, fn: "ownerOf", args: [id] }]));
+const live = ids.map((id, i) => ({ id, p: all[2 * i], owner: all[2 * i + 1] })).filter((x) => x.p?.[7] > 0n);
+const off = (a: bigint, b: bigint) => (a === b ? 0 : Math.abs(Number(a - b)) / Math.max(1, Number(b))), rows: string[] = [];
+let bad = 0, n = 0, inside = 0, silent = 0;
+const test = async ({ id, p, owner }: (typeof live)[number]) => {
+  if (n >= want) return;
+  const [pool] = await rpc.read(block, [{ to: venue.factory, abi: factoryAbi(venue), fn: "getPool", args: [p[2], p[3], p[4]] }]), g = await gaugeOf(rpc, venue, pool, block);
+  const staked = g !== undefined && same(g.gauge, owner), place = { venue, pool, lower: p[5], upper: p[6], ...(g ? { gauge: g.gauge, voter: g.voter } : {}) }, s = await stateOf(rpc, place, id, block);
+  const side = s.tick < p[5] ? "below" : s.tick >= p[6] ? "above" : "inside", mine = uncollected(s, p[5], p[6], staked);
+  if (staked !== (wantStaked === "staked")) return;
+  if (staked) {
+    if (await stranded(rpc, venue, g, id, block)) return void rows.push(`| ${id} | ${side} | - | - | - | sent to the gauge without staking, the program refuses it |`);
+    const [who, reward] = await Promise.all([stakerOf(rpc, venue, g, id, block), rewardNow(rpc, place, g, id, s)]);
+    if (!who) return void rows.push(`| ${id} | staker not found |`);
+    const [says, run] = await Promise.all([earnedSays(rpc, venue, g, id, who, block), simulateUnstake(rpc, venue, g, id, who, exitCalls(id, who, p[7], Math.floor(Date.now() / 1000)), block)]);
+    if (says === undefined || !run) { silent++; return void rows.push(`| ${id} | ${side} | ${reward.now} | ${says ?? "refused"} | ${run ? run.reward : "the simulated unstaking failed"} | not compared |`); }
+    if (says === 0n && reward.now === 0n && silent++ >= 2) return; // nothing owed says little
+    if (off(reward.now, says) > 0.001) bad++;
+    n++;
+    return void rows.push(`| ${id} | ${side} | ${reward.now} | ${says} | ${run.reward} | ${(off(reward.now, says) * 100).toFixed(6)}% |`);
+  }
+  const data = encodeFunctionData({ abi: MANAGER, functionName: "collect", args: [{ tokenId: id, recipient: owner, amount0Max: max, amount1Max: max }] });
+  const got = (await rpc.many([{ method: "eth_call", params: [{ from: owner, to, data }, hex(block)] }]))[0]!;
+  if ("revert" in got) { n++; return void rows.push(`| ${id} | ${side} | ${mine.join(" / ")} | collect() reverted | not compared |`); }
+  const real = decodeFunctionResult({ abi: MANAGER, functionName: "collect", data: got.ok });
+  if (real[0] + real[1] === 0n) return; // nothing earned says nothing
+  if (side === "inside" && inside++ >= want / 2 && live.length > want * 2) return; // about half of the sample is out of range
+  const d = Math.max(off(mine[0], real[0]), off(mine[1], real[1])), dust = p[7] < 1000n;
+  if (d > 0.001) bad++;
+  n++;
+  rows.push(`| ${id}${dust ? ` (dust: liquidity ${p[7]})` : ""} | ${side} | ${mine.join(" / ")} | ${real.join(" / ")} | ${(d * 100).toFixed(6)}% |`);
+};
+for (let k = 0; k < live.length && n < want && rpc.left() > 6000; k += 5) await Promise.all(live.slice(k, k + 5).map(test));
+console.log(`${venue.name} on ${chain.title}, ${wantStaked === "staked" ? "staked" : "not staked"}, block ${block}, ${n} positions, ${bad} off by more than 0.1%\n`);
+console.log(wantStaked === "staked" ? "| Token | Price against range | My sum (AERO, raw) | The gauge's earned() | AERO that arrives in the simulated unstaking, one block later | Difference to earned() |\n|---|---|---|---|---|---|" : "| Token | Price against range | My sum (token0 / token1, raw) | collect() | Difference |\n|---|---|---|---|---|");
+console.log(rows.join("\n"));
 process.exit(bad ? 1 : 0);

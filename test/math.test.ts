@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { uncollected, rawOf, decimal } from "../src/answer.ts";
+import { rawOf, decimal } from "../src/answer.ts";
+import { uncollected } from "../src/state.ts";
 import { amountsFor, feesFrom, growthInside, isqrt, liquidityFor, MAX_TICK, MIN_TICK, Q128, Q96, sqrtAtTick, sub256, tickAtSqrt, U256 } from "../src/math.ts";
 
 test("tick math gives the constants of the Uniswap contracts", () => {
@@ -44,9 +45,10 @@ test("growth inside, with the price below, inside and above", () => {
   assert.equal(growthInside(10, -10, 10, g, lo, hi), growthInside(20, -10, 10, g, lo, hi), "the upper tick itself is outside");
 });
 test("uncollected fees count what is already owed, also over a wrap", () => {
-  const edge = (a: bigint, b: bigint) => ({ gross: 1n, outside: [a, b] as [bigint, bigint], on: true });
-  const s = { block: 1, sqrt: Q96, tick: 0, depth: 1n, global: [50n, 7n] as [bigint, bigint], lower: edge(0n, 0n), upper: edge(0n, 0n), stored: { liquidity: Q128, inside: [U256 - 50n, 7n] as [bigint, bigint], owed: [1n, 2n] as [bigint, bigint] } };
+  const edge = (a: bigint, b: bigint) => ({ gross: 1n, outside: [a, b, 0n] as [bigint, bigint, bigint], on: true });
+  const s = { block: 1, sqrt: Q96, tick: 0, depth: 1n, growth: [50n, 7n, 0n] as [bigint, bigint, bigint], lower: edge(0n, 0n), upper: edge(0n, 0n), stored: { liquidity: Q128, inside: [U256 - 50n, 7n] as [bigint, bigint], owed: [1n, 2n] as [bigint, bigint] } };
   assert.deepEqual(uncollected(s, -10, 10), [101n, 2n]);
+  assert.deepEqual(uncollected(s, -10, 10, true), [1n, 2n], "staked on Slipstream: swap fees since then belong to the gauge");
 });
 test("decimals: exact both ways, and too many are refused", () => {
   assert.equal(rawOf("0.05", { decimals: 18, symbol: "WETH" }), 50000000000000000n);

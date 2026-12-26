@@ -10,28 +10,29 @@ export function print(a: Answer): string {
   const moved = (x: number) => `${x > 0 ? "price gain" : "price loss"} ${s(x)}`;
   const u = e.to_usdc, sold = "unknown" in u ? `unknown, ${u.unknown}` : `${m(u.net)} after gas, ${Math.abs(u.price_impact_and_fee_percent)}% ${u.price_impact_and_fee_percent < 0 ? "better" : "worse"} than the pool price (${u.route})`;
   const coins = `${a.position.coins.map((c) => `${short(c.amount)} ${c.symbol}`).join(" + ")}, plus fees ${a.position.coins.map((c) => `${short(c.fees_uncollected)} ${c.symbol}`).join(" + ")} (${m(e.of_which_fees)})`;
-  const both = `${m(e.net)} after gas`, gas = `gas ${e.gas === null ? "unknown" : m(e.gas)} (${e.gas_how}), rewards to sell: none`;
+  const both = `${m(e.net)} after gas${e.rewards_sold ? " and with the rewards sold" : ""}`, gas = `gas ${e.gas === null ? "unknown" : m(e.gas)} (${e.gas_how}), rewards to sell: ${e.rewards_sold === null ? "no quote" : e.rewards_sold === 0 ? "none" : `${short(a.position.reward!.uncollected)} ${a.position.reward!.symbol} for ${m(e.rewards_sold)} (${e.rewards_route})`}`;
+  const w = a.position, given = w.staked_in ? "none, staked positions leave them to the gauge" : undefined;
   const leave = e.asked_for === "USDC"
     ? [`IF YOU LEAVE NOW  all as USDC: ${sold}`, `  out come ${coins}`, `  ${gas}`, `  kept as the two coins: ${both}, no price impact`]
-    : [`IF YOU LEAVE NOW  ${both}, as the two coins`, `  ${coins}`, `  ${gas}, no price impact`, `  all as USDC: ${sold}`];
+    : [`IF YOU LEAVE NOW  ${both}, as the two coins`, `  ${coins}`, `  ${gas}${e.rewards_sold ? "" : ", no price impact"}`, `  all as USDC: ${sold}`];
   const lines = [
     `${a.verdict}: ${a.headline}`,
     `Rule: ${a.rule}`,
     `${a.note}`,
     "",
-    `POSITION  ${a.position.exchange} on ${a.position.chain}${a.position.id ? ` #${a.position.id}` : ""}, ${a.position.pair} ${a.position.fee_percent}%`,
+    `POSITION  ${a.position.exchange} on ${a.position.chain}${a.position.id ? ` #${a.position.id}` : ""}, ${a.position.pair} ${a.position.fee_percent}%${w.staked_in ? ", staked" : ""}`,
     ..."unknown" in h ? [`AGAINST HOLDING  unknown: ${h.unknown}`] : [
       `AGAINST HOLDING  ${s(h.value)} (${p(h.percent)}) since ${a.from!.kind === "entry" ? "entry " : ""}${a.from!.time}${h.fees_max === undefined ? "" : ", with the lower fee bound"}`,
-      `  position ${m(h.position)} with all fees${h.taken_out_earlier > 0 ? ` (${m(h.taken_out_earlier)} of it taken out earlier)` : ""}, holding ${m(h.holding)}, both at today's price`,
-      `  ${moved(h.price_loss)}, fees ${span(h.fees, h.fees_max)}, rewards: none, ${a.position.exchange} pays none`,
+      `  position ${m(h.position)} with all fees${w.staked_in || h.rewards ? " and rewards" : ""}${h.taken_out_earlier > 0 ? ` (${m(h.taken_out_earlier)} of it taken out earlier)` : ""}, holding ${m(h.holding)}, both at today's price`,
+      `  ${moved(h.price_loss)}, fees ${given && h.fees === 0 ? given : span(h.fees, h.fees_max)}, rewards ${h.rewards !== 0 ? s(h.rewards) : w.staked_in ? "$0" : a.position.exchange.startsWith("Uniswap") ? "none, Uniswap v3 pays none" : "none, not staked"}`,
     ],
     `RANGE  ${r.in_range ? "in range" : "OUT OF RANGE, earning nothing"}, price ${group(r.price)} ${r.price_unit}`,
     `  lower edge ${r.lower === null ? "none" : `${group(r.lower)} (${p(r.to_lower_percent)})`}, upper edge ${r.upper === null ? "none" : `${group(r.upper)} (${p(r.to_upper_percent)})`}`,
     ...leave,
-    ..."unknown" in d ? [`LAST 24 HOURS  unknown: ${d.unknown}`] : [`LAST ${d.hours === 24 ? "24 HOURS" : `${d.hours} HOURS (all there is)`}  ${s(d.net)} (${p(d.percent)}) against holding: earned ${span(d.fees, d.fees_max)}, ${moved(d.price_loss)}`],
+    ..."unknown" in d ? [`LAST 24 HOURS  unknown: ${d.unknown}`] : [`LAST ${d.hours === 24 ? "24 HOURS" : `${d.hours} HOURS (all there is)`}  ${s(d.net)} (${p(d.percent)}) against holding: fees ${span(d.fees, d.fees_max)}, rewards ${s(d.rewards)}, ${moved(d.price_loss)}`],
     `PROOF  chain ${q.chain_id}, ${q.entry_block !== null ? `entry block ${q.entry_block}, ` : q.since_block !== null ? `since block ${q.since_block}, ` : ""}read at block ${q.block}, ${q.time}`,
     `  RPC ${q.rpc.join(", ")}`,
-    ...Object.entries(q.contracts).map(([k, v]) => `  ${k.replace("_", " ")} ${v}`),
+    ...Object.entries(q.contracts).map(([k, v]) => `  ${k.replaceAll("_", " ")} ${v}`),
     `CONFIDENCE  ${a.confidence.level}: ${a.confidence.why}`,
     ...a.not_known.map((x) => `NOT KNOWN  ${x}`),
     `NEXT TIME  ${a.next_request}`,

@@ -1,5 +1,5 @@
 // The request is a stranger's text. Every word has to be known, everything else gets a short correction.
-import { CHAINS, NOT_YET } from "./chains.ts";
+import { CHAINS, NOT_YET, SUPPORTED } from "./chains.ts";
 import type { ChainName } from "./chains.ts";
 
 export class BadRequest extends Error {}
@@ -8,6 +8,7 @@ export class Unsupported extends BadRequest {}
 export const LONGEST = 600;
 export const EXAMPLES = [
   "base uniswap #6631522 stop 2%",
+  "base aero #9870907 stop 2%",
   "base pool 0xd0b53D9277642d899DF5C87A3966A349A798F224 range 1400-1700 in 0.05 WETH + 47 USDC since 2026-12-23 14:00 stop 2%",
 ];
 
@@ -16,12 +17,17 @@ interface Common { chain: ChainName; stop?: number; exitToUsd: boolean; json: bo
 export interface ById extends Common { kind: "id"; venue: string; id: bigint }
 export interface ByPool extends Common {
   kind: "pool"; pool: `0x${string}`; since: number; amounts: [Amount, Amount] | [Amount];
+  staked: boolean;
   range: { prices: [string, string] } | { ticks: [number, number] };
 }
 export type Request = ById | ByPool;
 
 const NUMBER = /^\d{1,24}(\.\d{1,30})?$/;
-const VENUES: Record<string, string> = { uniswap: "uniswap", uni: "uniswap", "uniswap-v3": "uniswap" };
+/** "aerodrome" alone is any of its contracts, the chain says which one has the token. */
+const VENUES: Record<string, string> = {
+  uniswap: "uniswap", uni: "uniswap", "uniswap-v3": "uniswap",
+  aerodrome: "aerodrome", slipstream: "aerodrome", "aerodrome-1": "aerodrome-1", "aerodrome-2": "aerodrome-2", "aerodrome-3": "aerodrome-3", aero: "aero",
+};
 
 /** Seconds since 1970. UTC only. */
 export function timeOf(date: string, clock?: string): number {
@@ -50,14 +56,14 @@ export function parse(input: string, now = Math.floor(Date.now() / 1000)): Reque
 
   let chain: ChainName | undefined, venue: string | undefined, id: bigint | undefined, pool: `0x${string}` | undefined;
   let range: ByPool["range"] | undefined, amounts: ByPool["amounts"] | undefined, since: number | undefined, sinceText: string | undefined, stop: number | undefined;
-  let exitToUsd = false, json = false;
+  let exitToUsd = false, json = false, staked = false;
   while (i < words.length) {
     const word = words[i++]!, w = word.toLowerCase();
     if (Object.hasOwn(CHAINS, w)) { once("chain", chain); chain = w as ChainName; }
-    else if (["bsc", "bnb", "bnbchain"].includes(w)) throw new Unsupported("BNB Chain is not supported yet. Supported now: Uniswap v3 on Base.");
-    else if (["ethereum", "eth", "mainnet", "arbitrum", "optimism", "op", "polygon", "avalanche", "unichain", "solana"].includes(w)) throw new Unsupported(`${word} is not supported. Supported now: Uniswap v3 on Base.`);
+    else if (["bsc", "bnb", "bnbchain"].includes(w)) throw new Unsupported(`BNB Chain is not supported yet. Supported now: ${SUPPORTED}.`);
+    else if (["ethereum", "eth", "mainnet", "arbitrum", "optimism", "op", "polygon", "avalanche", "unichain", "solana"].includes(w)) throw new Unsupported(`${word} is not supported. Supported now: ${SUPPORTED}.`);
     else if (Object.hasOwn(VENUES, w)) { once("exchange", venue); venue = VENUES[w]; }
-    else if (NOT_YET.includes(w)) throw new Unsupported(`${word} is not supported yet. Supported now: Uniswap v3 on Base.`);
+    else if (NOT_YET.includes(w)) throw new Unsupported(`${word} is not supported yet. Supported now: ${SUPPORTED}.`);
     else if (w === "v3") continue;
     else if (w === "v2" || w === "v4") throw new Unsupported(`Uniswap ${w} is not supported, only v3 positions.`);
     else if (/^#\d{1,30}$/.test(w)) { once("token ID", id); id = BigInt(w.slice(1)); }
@@ -115,13 +121,14 @@ export function parse(input: string, now = Math.floor(Date.now() / 1000)): Reque
       if (t.toLowerCase() !== "to" || s.toLowerCase() !== "usdc") throw new BadRequest('The only exit coin I quote is USDC. Write "exit to USDC".');
       exitToUsd = true;
     } else if (w === "json") json = true;
+    else if (w === "staked") staked = true;
     else throw new BadRequest(`I do not know the word ${shown(word)}.`);
   }
   if (!chain) throw new BadRequest('The chain is missing. Begin with "base".');
   const common = { chain, exitToUsd, json, ...(stop === undefined ? {} : { stop }), ...(sinceText === undefined ? {} : { sinceText }) };
   if (id !== undefined && pool) throw new BadRequest("Send either a token ID or a pool with a range, not both.");
   if (id !== undefined) {
-    if (range || amounts) throw new BadRequest("With a token ID I read range and amounts from the chain. Leave them out.");
+    if (range || amounts || staked) throw new BadRequest("With a token ID I read range, amounts and staking from the chain. Leave them out.");
     if (!venue) throw new BadRequest("The exchange is missing before the token ID.");
     return { kind: "id", ...common, venue, id, ...(since === undefined ? {} : { since }) };
   }
@@ -129,8 +136,8 @@ export function parse(input: string, now = Math.floor(Date.now() / 1000)): Reque
   if (!range) throw new BadRequest('The price range is missing, like "range 1400-1700" or "ticks -204000 -202000".');
   if (!amounts) throw new BadRequest('The entry amounts are missing, like "in 0.05 WETH + 75 USDC".');
   if (since === undefined) throw new BadRequest('The entry time is missing, like "since 2026-12-23 14:00" (UTC).');
-  return { kind: "pool", ...common, pool, range, amounts, since };
+  return { kind: "pool", ...common, pool, range, amounts, since, staked };
 }
 export const correction = (e: BadRequest) =>
   [e instanceof Unsupported ? `NOT SUPPORTED: ${e.message}` : `REQUEST NOT ANSWERED: ${e.message}`, "", "Send one of these:", ...EXAMPLES.map((x) => `  ${x}`),
-    'Options: "stop 2%", "exit to USDC", "since 2026-12-23 14:00" (UTC), "json".', ""].join("\n");
+    'Options: "stop 2%", "exit to USDC", "since 2026-12-23 14:00" (UTC), "json". With a pool also "staked".', ""].join("\n");
