@@ -1,0 +1,39 @@
+#!/bin/bash
+# Starts everything and keeps it running. When nginx or the check gives up, all of it ends and the host starts the container again.
+set -u
+umask 077
+here=$(dirname "$(readlink -f "$0")")
+. "$here/offer"
+if [ "$(id -u)" = 0 ]; then # the disk comes with root as its owner
+  mkdir -p "$QUIETBILL_HOME" && chown -R node:node "$(dirname "$QUIETBILL_HOME")" && chmod 700 "$QUIETBILL_HOME"
+  exec setpriv --reuid=node --regid=node --init-groups env HOME=/home/node "$0"
+fi
+exec > >(cat) 2>&1 # a pipe of our own: nginx may not open the one that belongs to root
+export SHOP_URL=${SHOP_URL:-${RENDER_EXTERNAL_URL:-}}
+[ -n "$SHOP_URL" ] || { echo "SHOP_URL is missing"; exit 1; }
+touch /tmp/not-open
+sed "s/@PORT@/${PORT:-10000}/" "$here/nginx.conf" > /tmp/nginx.conf
+nginx -c /tmp/nginx.conf -g 'daemon off;' &
+
+# Address and balance, never the key. REGISTER=yes is set only after the owner agreed to that transaction.
+registered() { grep -qE '"registered": true' <<<"$1"; }
+shop() {
+  local said
+  while said=$(quietbill setup --json 2>&1); ! registered "$said"; do
+    echo "$said"
+    if [ "${REGISTER:-}" = yes ]; then quietbill setup --send --json; sleep 15; else echo "Waiting: this wallet is not registered yet."; sleep 60; fi
+  done
+  echo "$said"
+  grep -oE '"address": "[^"]+"' <<<"$said" | cut -d'"' -f4 > /tmp/address
+  rm -f /tmp/not-open
+  while :; do
+    quietbill sell "$PRICE" --uses "$USES" --for "$TEXT" --run "$COMMAND" --url "$SHOP_URL" --port 8402
+    echo "The shop ended with $?, starting it again"
+    sleep 5
+  done
+}
+shop &
+node "$here/watch.mjs" &
+wait -n
+echo "Something ended that should not. Stopping everything."
+exit 1

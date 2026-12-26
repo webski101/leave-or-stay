@@ -1,0 +1,10 @@
+#!/bin/bash
+# Prints the whole wallet folder, locked with a password you choose, as text to copy. Run it in the host's shell:   backup
+# Get it back with:   openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -base64 -in backup.txt | tar xz
+set -eu -o pipefail
+home=${QUIETBILL_HOME:-$HOME/.quietbill}
+[ -t 1 ] || [ "${1:-}" = --anyway ] || { echo "This is meant for a screen." >&2; exit 1; }
+echo "Choose a password. Without it nobody can open the backup, you neither. Copy everything between the two lines into a file, backup.txt." >&2
+echo "-------- begin" >&2
+tar -C "$(dirname "$home")" --exclude='*.db' --exclude='sold' -cz "$(basename "$home")" | openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -base64
+echo "-------- end" >&2

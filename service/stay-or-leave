@@ -1,0 +1,20 @@
+#!/bin/bash
+# Quiet Bill starts this for every paid request. The text of the buyer comes on stdin and stays there: never in a shell, never in an argument.
+# Only so many at once: an answer takes 100 MB and a good part of the RPC key's allowance. Who waits too long gets exit 1, and that does not count.
+slots=${SLOTS:-2} dir=/tmp/slots
+mkdir -p "$dir"
+for ((t = 0; t < 200; t++)); do
+  for ((i = 1; i <= slots; i++)); do
+    exec 9>"$dir/$i"
+    if flock -n 9; then
+      # An environment of its own, and no right to read any file but the program itself: the wallet is out of reach.
+      keep=(PATH="$PATH" HOME=/tmp)
+      for v in STAYLEAVE_RPC_BASE STAYLEAVE_RPC_BNB HTTPS_PROXY NODE_USE_ENV_PROXY NODE_EXTRA_CA_CERTS; do [ -n "${!v:-}" ] && keep+=("$v=${!v}"); done
+      app=$(dirname "$(dirname "$(readlink -f "$0")")")/dist/stay-or-leave.mjs
+      exec env -i "${keep[@]}" node --permission --allow-fs-read="$app" --max-old-space-size=96 "$app"
+    fi
+  done
+  sleep 0.2
+done
+echo "busy: no free slot in 40 seconds" >&2
+exit 1

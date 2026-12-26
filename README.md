@@ -59,4 +59,19 @@ npm test
 Exit 0 is a delivered answer, also a correction of a bad request. Exit 1 means that no node answered.
 `STAYLEAVE_RPC_BASE` and `STAYLEAVE_RPC_BNB` name RPC nodes of your own. They are asked first, and only their host names are ever shown.
 
+## The shop
+
+[Quiet Bill](https://github.com/nobosslab/quietbill) sells it: one payment, 100 requests. `service/` and the `Dockerfile` hold all of it, `render.yaml` says how it is hosted.
+
+| File | |
+|---|---|
+| `service/offer` | price, text and command. Fixed while the shop is open |
+| `service/start` | starts everything. No bill is handed out before the wallet is registered in the pool |
+| `service/nginx.conf` | headers up to 32 kB, 2 requests a second for each visitor, 20 for all, no visitor addresses in the log |
+| `service/stay-or-leave` | runs one request: two at a time, no right to read the wallet, write files or start a shell |
+| `service/watch.mjs` | every 5 minutes: does the public address answer 402 with our bill? Written to `/data/checks.log` |
+| `service/backup` | prints the wallet folder, locked with a password |
+
+The disk holds the only copy of the wallet. **Run `backup` in the host's shell after opening and after sales**: the keys to money received are in that folder, and the wallet key alone does not bring them back.
+
 How it was checked: [VERIFICATION.md](VERIFICATION.md).

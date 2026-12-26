@@ -1,0 +1,14 @@
+# The shop on Render. The wallet is made on the disk at the first start and never leaves it, except as the owner's backup.
+services:
+  - type: web
+    name: stay-or-leave
+    runtime: docker
+    plan: 0.5c-512mb
+    region: virginia
+    branch: claude/dreamy-euler-vcbxcc
+    autoDeployTrigger: "off" # a changed text or command refuses bills that are already paid, so only on purpose
+    healthCheckPath: /healthz
+    disk: { name: wallet, mountPath: /data, sizeGB: 1 }
+    envVars:
+      - key: STAYLEAVE_RPC_BNB # https://bnb-mainnet.g.alchemy.com/v2/ and the key, typed in by the owner
+        sync: false

@@ -67,3 +67,13 @@ Only problems that really happened, with the command, the error and the fix. Tim
 14. **Aero changed its early-unstaking penalty from 7 to 70 to 150 blocks.**
     Using today's value for old unstakings left out a reward that had been paid (Aero #11053).
     Fix: read `effectivePenaltyConfig` at the block of the unstaking.
+
+## 2026-12-26, preparing the shop
+
+15. **`quietbill sell` opens for a wallet that is not registered in the pool.**
+    With a fresh wallet it printed `Open: ... leads here, buyers get your bill.` and handed out 402 bills, although `quietbill setup` said `registered: false`.
+    Fix: the start script asks `setup --json` first and answers 503 until the wallet is registered.
+
+16. **nginx could not open its log in the container script.**
+    `open() "/dev/stderr" failed (13: Permission denied)`: the pipe belongs to root, nginx runs as a normal user.
+    Fix: send all output through a pipe of the normal user, `exec > >(cat) 2>&1`.

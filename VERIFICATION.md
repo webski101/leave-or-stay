@@ -428,3 +428,22 @@ That key allows 300 units a second, and one answer used 5,400 to 6,600. With che
 Seven positions, one after the other, from this container: 2.9 to 6.2 seconds. Three at once on 1,000-day-old positions: up to 13.4 seconds. The program gives up at 13.5 seconds of network time.
 
 Step 3, Base, staked and unstaked: 4.3 to 8.4 seconds. BNB Chain with the key: 3.1 seconds alone, up to 10.4 with four at once. With free nodes only: 10.7 seconds, without the comparison since entry.
+
+## The shop, rehearsed on this machine
+
+With a throwaway wallet that was never funded, and a stand-in that says "registered". The container image itself was not built here, there is no Docker daemon. No payment was made.
+
+| Check | Result |
+|---|---|
+| Wallet not registered | 503, no bill |
+| Open | 402 with a bill of our wallet, by our own check and by Quiet Bill's |
+| Payment header of 8, 20 and 30 kB | reaches the shop |
+| Payment header of 40 kB, body of 20 kB | 400 and 413 |
+| 120 requests at once from one visitor | 18 bills, 102 times 429 |
+| Shop process killed | visitors get 503, open again within 10 seconds |
+| nginx killed | everything ends, so that the host starts the container again |
+| The sold command reads the wallet, writes a file, starts a shell | refused, all three |
+| `$(id)`, backticks and `; cat` in a request | read as unknown words |
+| Five requests at once, two at a time | all answered, 3.6 to 15.1 seconds |
+| Backup, opened again | same key; with a wrong password it does not open |
+| Memory | 206 MB idle, about 100 MB more for each answer |
