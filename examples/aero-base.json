@@ -1,0 +1,114 @@
+{
+ "verdict": "STAY",
+ "headline": "1.214% ahead of holding ($294.57) since entry",
+ "rule": "LEAVE if more than 2% behind holding since entry. Else STAY. (your stop)",
+ "unit": "USD",
+ "position": {
+  "chain": "base",
+  "exchange": "Aero Slipstream",
+  "id": "9227416",
+  "pool": "0x34b6D0C67db6ddEb231e6FeE78558B89157C5e7A",
+  "pair": "WETH/msETH",
+  "fee_percent": 0.0332,
+  "staked_in": "0x165781eeAeff7658076F0b73A0C44a4D111b3534",
+  "reward": {
+   "symbol": "AERO",
+   "address": "0x3f5bF3EdAc59d650D8fDf9657a71F2f904A3a4Ee",
+   "uncollected": "724.722570479281950218"
+  },
+  "coins": [
+   {
+    "symbol": "WETH",
+    "address": "0x4200000000000000000000000000000000000006",
+    "amount": "10.57214948999303039",
+    "fees_uncollected": "0"
+   },
+   {
+    "symbol": "msETH",
+    "address": "0x7Ba6F01772924a82D9626c126347A28299E98c98",
+    "amount": "5.611124392522412002",
+    "fees_uncollected": "0"
+   }
+  ]
+ },
+ "from": {
+  "kind": "entry",
+  "time": "2026-12-21 15:55:32 UTC",
+  "block": 73390782
+ },
+ "against_holding": {
+  "value": 294.57,
+  "percent": 1.214,
+  "price_loss": -3.36,
+  "fees": 0,
+  "rewards": 297.93,
+  "holding": 24260.16,
+  "position": 24554.72,
+  "taken_out_earlier": 0
+ },
+ "range": {
+  "in_range": true,
+  "price": 0.8943989,
+  "lower": 0.89137127,
+  "upper": 0.89583906,
+  "to_lower_percent": -0.34,
+  "to_upper_percent": 0.16,
+  "price_unit": "WETH per msETH",
+  "ticks": [
+   1100,
+   1150
+  ]
+ },
+ "exit": {
+  "asked_for": "both coins",
+  "coins_value": 24256.8,
+  "of_which_fees": 0,
+  "rewards_sold": 297.93,
+  "rewards_route": "AERO>WETH on Aero, WETH>USDC on PancakeSwap",
+  "gas": 0.0131,
+  "gas_how": "estimated for this position",
+  "net": 24554.71,
+  "to_usdc": {
+   "net": 24547.34,
+   "price_impact_and_fee_percent": 0.03,
+   "route": "WETH>USDC on Aero, msETH>WETH on Aero, WETH>USDC on Aero"
+  }
+ },
+ "last_24h": {
+  "hours": 24,
+  "fees": 0,
+  "price_loss": -0.0229,
+  "rewards": 50.76,
+  "net": 50.74,
+  "percent": 0.209
+ },
+ "proof": {
+  "chain_id": 8453,
+  "entry_block": 73390782,
+  "since_block": null,
+  "block": 75349812,
+  "time": "2026-12-26 04:45:38 UTC",
+  "rpc": [
+   "mainnet.base.org",
+   "base-public.nodies.app"
+  ],
+  "contracts": {
+   "position_manager": "0x4857DB576eE0e45F10525eC59527BfD10beeC60b",
+   "factory": "0x9CB220581b91b0C83223012FE69688b92aD07a76",
+   "pool": "0x34b6D0C67db6ddEb231e6FeE78558B89157C5e7A",
+   "gauge": "0x165781eeAeff7658076F0b73A0C44a4D111b3534",
+   "quoter of Aero": "0x1dDfeC5058180C207F55BB77D95AcDd0d8227868",
+   "quoter of PancakeSwap v3": "0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997"
+  },
+  "checked_by_simulation": "the contract's own exit, simulated at this block, pays the same, and the gauge owes the same reward"
+ },
+ "confidence": {
+  "level": "HIGH",
+  "why": "entry, fees and exit all read from the chain, the contract's own exit, simulated at this block, pays the same, and the gauge owes the same reward"
+ },
+ "not_known": [
+  "Coins taken out earlier count as still held. Gas already spent and taxes are not in it. The past says nothing about tomorrow's price."
+ ],
+ "next_request": "base aero #9227416 since 2026-12-26 04:45:38 stop 2% json",
+ "note": "A calculation from chain data, not financial advice."
+}

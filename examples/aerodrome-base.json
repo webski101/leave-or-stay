@@ -1,0 +1,115 @@
+{
+ "verdict": "LEAVE",
+ "headline": "7.944% behind holding ($66.67) since entry",
+ "rule": "LEAVE if more than 2% behind holding since entry, or if it earns nothing now (out of range, or staked without rewards) and not ahead of holding in the last 24 hours. Else STAY. (default, \"stop N%\" sets your own)",
+ "unit": "USD",
+ "position": {
+  "chain": "base",
+  "exchange": "Aerodrome Slipstream (3rd contracts)",
+  "id": "396117",
+  "pool": "0xB828dC3D77360F053F1379Cd8676BaC6141684f3",
+  "pair": "USDC/OPG",
+  "fee_percent": 0.3,
+  "staked_in": "0xE6671F550341f1763D78970b66A2CdeAf7B9909A",
+  "reward": {
+   "symbol": "AERO(old)",
+   "address": "0x940181a94A35A4569E4529A3CDfB74e38FD98631",
+   "uncollected": "386.486238715225278581"
+  },
+  "coins": [
+   {
+    "symbol": "USDC",
+    "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    "amount": "0",
+    "fees_uncollected": "0"
+   },
+   {
+    "symbol": "OPG",
+    "address": "0xFbC2051AE2265686a469421b2C5A2D5462FbF5eB",
+    "amount": "3886.566026751833202488",
+    "fees_uncollected": "0"
+   }
+  ]
+ },
+ "from": {
+  "kind": "entry",
+  "time": "2026-05-14 01:57:17 UTC",
+  "block": 45967245
+ },
+ "against_holding": {
+  "value": -66.67,
+  "percent": -7.944,
+  "price_loss": -225.59,
+  "fees": 0,
+  "rewards": 158.91,
+  "holding": 839.32,
+  "position": 772.64,
+  "taken_out_earlier": 0
+ },
+ "range": {
+  "in_range": false,
+  "price": 0.15791044,
+  "lower": 0.25988138,
+  "upper": 0.26513107,
+  "to_lower_percent": 64.58,
+  "to_upper_percent": 67.9,
+  "price_unit": "USDC per OPG",
+  "ticks": [
+   289600,
+   289800
+  ]
+ },
+ "exit": {
+  "asked_for": "both coins",
+  "coins_value": 613.73,
+  "of_which_fees": 0,
+  "rewards_sold": 158.91,
+  "rewards_route": "AERO(old) migrated 1:1 to AERO, AERO>WETH on Aero, WETH>USDC on PancakeSwap",
+  "gas": 0.0128,
+  "gas_how": "estimated for this position",
+  "net": 772.63,
+  "to_usdc": {
+   "net": 646.43,
+   "price_impact_and_fee_percent": 20.563,
+   "route": "OPG>USDC on Uniswap"
+  }
+ },
+ "last_24h": {
+  "hours": 24,
+  "fees": 0,
+  "price_loss": 0,
+  "rewards": 0,
+  "net": 0,
+  "percent": 0
+ },
+ "proof": {
+  "chain_id": 8453,
+  "entry_block": 45967245,
+  "since_block": null,
+  "block": 75349878,
+  "time": "2026-12-26 04:45:51 UTC",
+  "rpc": [
+   "mainnet.base.org",
+   "base-public.nodies.app"
+  ],
+  "contracts": {
+   "position_manager": "0xe1f8cd9AC4e4A65F54f38a5CdAfCA44f6dD68b53",
+   "factory": "0xf8f2eB4940CFE7d13603DDDD87f123820Fc061Ef",
+   "pool": "0xB828dC3D77360F053F1379Cd8676BaC6141684f3",
+   "gauge": "0xE6671F550341f1763D78970b66A2CdeAf7B9909A",
+   "quoter of Aero": "0x1dDfeC5058180C207F55BB77D95AcDd0d8227868",
+   "quoter of PancakeSwap v3": "0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997",
+   "quoter of Uniswap v3": "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a"
+  },
+  "checked_by_simulation": "the contract's own exit, simulated at this block, pays the same, and the gauge owes the same reward"
+ },
+ "confidence": {
+  "level": "LOW",
+  "why": "selling moves the price: 20.563% less than the pool price says"
+ },
+ "not_known": [
+  "Coins taken out earlier count as still held. Gas already spent and taxes are not in it. The past says nothing about tomorrow's price."
+ ],
+ "next_request": "base aerodrome-3 #396117 since 2026-12-26 04:45:51 json",
+ "note": "A calculation from chain data, not financial advice."
+}

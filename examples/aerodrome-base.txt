@@ -1,0 +1,26 @@
+LEAVE: 7.944% behind holding ($66.68) since entry
+Rule: LEAVE if more than 2% behind holding since entry, or if it earns nothing now (out of range, or staked without rewards) and not ahead of holding in the last 24 hours. Else STAY. (default, "stop N%" sets your own)
+A calculation from chain data, not financial advice.
+
+POSITION  Aerodrome Slipstream (3rd contracts) on base #396117, USDC/OPG 0.3%, staked
+AGAINST HOLDING  -$66.68 (-7.944%) since entry 2026-05-14 01:57:17 UTC
+  position $772.64 with all fees and rewards, holding $839.32, both at today's price
+  price loss -$225.59, fees none, staked positions leave them to the gauge, rewards +$158.91
+RANGE  OUT OF RANGE, earning nothing, price 0.15791044 USDC per OPG
+  lower edge 0.25988138 (+64.58%), upper edge 0.26513107 (+67.9%)
+IF YOU LEAVE NOW  $772.63 after gas and with the rewards sold, as the two coins
+  0 USDC + 3886.57 OPG, plus fees 0 USDC + 0 OPG ($0)
+  gas $0.0112 (estimated for this position), rewards to sell: 386.486 AERO(old) for $158.91 (AERO(old) migrated 1:1 to AERO, AERO>USDC on Aero)
+  all as USDC: $646.42 after gas, 20.563% worse than the pool price (OPG>USDC on Uniswap)
+LAST 24 HOURS  $0 (0%) against holding: fees $0, rewards $0, price loss $0
+PROOF  chain 8453, entry block 45967245, read at block 75349847, 2026-12-26 04:45:45 UTC
+  RPC mainnet.base.org, base-public.nodies.app
+  position manager 0xe1f8cd9AC4e4A65F54f38a5CdAfCA44f6dD68b53
+  factory 0xf8f2eB4940CFE7d13603DDDD87f123820Fc061Ef
+  pool 0xB828dC3D77360F053F1379Cd8676BaC6141684f3
+  gauge 0xE6671F550341f1763D78970b66A2CdeAf7B9909A
+  quoter of Aero 0x1dDfeC5058180C207F55BB77D95AcDd0d8227868
+  quoter of Uniswap v3 0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a
+CONFIDENCE  LOW: selling moves the price: 20.563% less than the pool price says
+NOT KNOWN  Coins taken out earlier count as still held. Gas already spent and taxes are not in it. The past says nothing about tomorrow's price.
+NEXT TIME  base aerodrome-3 #396117 since 2026-12-26 04:45:45

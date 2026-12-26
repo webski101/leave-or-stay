@@ -3,7 +3,15 @@
 Is a concentrated-liquidity position beating holding the coins, and what would leaving pay right now?
 A calculation from chain data, not financial advice.
 
-Works now: **Uniswap v3 on Base**. Aerodrome, Aero, PancakeSwap and BNB Chain are not built yet, and the program says so.
+| | Base | BNB Chain |
+|---|---|---|
+| Uniswap v3 | yes | yes |
+| PancakeSwap v3, also staked | yes | yes |
+| Aerodrome Slipstream (three generations), also staked | yes | not there |
+| Aero Slipstream, also staked | yes | not there |
+
+BNB Chain needs an archive node of your own for the comparison since entry (`STAYLEAVE_RPC_BNB`). With the free nodes that part came back as unknown every time so far, and the last 24 hours sometimes. Range, fees, exit value and a "since" of a few hours work.
+Anything else, such as Uniswap v4 or another chain, is refused with a clear sentence.
 
 ## Ask
 
@@ -11,6 +19,8 @@ Two ways, in plain text on standard input:
 
 ```
 base uniswap #6631522 stop 2%
+base aerodrome #396117
+bnb pancakeswap #7754294 since 2026-12-26 03:00
 base pool 0xd0b53D9277642d899DF5C87A3966A349A798F224 range 1400-1700 in 0.05 WETH + 47 USDC since 2026-12-23 14:00 stop 2%
 ```
 
@@ -19,17 +29,21 @@ base pool 0xd0b53D9277642d899DF5C87A3966A349A798F224 range 1400-1700 in 0.05 WET
 | `stop 2%` | LEAVE when the position is more than that behind holding |
 | `exit to USDC` | puts the sale of everything into USDC first |
 | `since 2026-12-23 14:00` | UTC. With a token ID: only what changed since then. With a pool: the entry time |
+| `staked` | only without a token ID, for Aerodrome and Aero: the position is staked in the gauge |
 | `json` | the same values as JSON |
 
-A real answer: [text](examples/uniswap-base.txt), [JSON](examples/uniswap-base.json).
+Real answers: Uniswap ([text](examples/uniswap-base.txt), [JSON](examples/uniswap-base.json)), Aero staked ([text](examples/aero-base.txt), [JSON](examples/aero-base.json)), Aerodrome staked ([text](examples/aerodrome-base.txt), [JSON](examples/aerodrome-base.json)), PancakeSwap staked ([text](examples/pancakeswap-base.txt), [JSON](examples/pancakeswap-base.json)).
 
 ## What the numbers mean
 
 - **Against holding:** the coins in the position, its fees and all that was ever taken out, minus all that was ever put in, everything at today's price.
-- **Default rule without `stop`:** LEAVE if more than 2% behind holding, or if out of range and not ahead of holding in the last 24 hours. Every answer prints its rule.
+- **Default rule without `stop`:** LEAVE if more than 2% behind holding, or if it earns nothing now (out of range) and is not ahead of holding in the last 24 hours. On Aerodrome and Aero, staked in a gauge without rewards counts as earning nothing too. Every answer prints its rule.
+- **Staked on Aerodrome or Aero:** AERO, and no swap fees. **Staked on PancakeSwap:** swap fees and CAKE.
+- **Rewards** are worth what selling that exact amount would bring now, by the exchanges' own quoters.
+- **Aerodrome numbers repeat** between the generations. When several live positions have the number, the answer asks which one is meant (`aerodrome-1`, `aerodrome-2`, `aerodrome-3`).
 - **Entry:** found by a search over old chain states, then read from the logs of those blocks. No indexer, no key.
 - **Without a token ID** fees are exact when both edges of the range are in use in the pool. Otherwise they come as a lower and an upper bound.
-- USDC counts as one dollar.
+- USDC counts as one dollar, on BNB Chain USDT too.
 
 ## Run
 
@@ -42,6 +56,6 @@ npm test
 ```
 
 Exit 0 is a delivered answer, also a correction of a bad request. Exit 1 means that no node answered.
-`STAYLEAVE_RPC_BASE` names an RPC node of your own. It is asked first, and only its host name is ever shown.
+`STAYLEAVE_RPC_BASE` and `STAYLEAVE_RPC_BNB` name RPC nodes of your own. They are asked first, and only their host names are ever shown.
 
 How it was checked: [VERIFICATION.md](VERIFICATION.md).

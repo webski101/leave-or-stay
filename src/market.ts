@@ -12,7 +12,7 @@ export const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase(
 interface Pool { venue: Venue; step: number; address: Hex; depth: bigint; sqrt: bigint }
 export interface Sale { out: bigint; gas: bigint; swaps: number; route: string; quoters: Venue[] }
 /** One more transaction around a swap: base cost, approval, router. The quoters only know the pool's part. */
-const AROUND = 75_000n, SWAP = 180_000n, MIGRATE = 150_000n;
+const AROUND = 75_000n, SWAP = 180_000n, MIGRATE = 376_000n; // the last one measured in a simulation
 const ROUTES = 8;
 
 export class Market {

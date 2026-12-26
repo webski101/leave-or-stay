@@ -1,0 +1,25 @@
+LEAVE: 16.731% behind holding ($27.02) since entry
+Rule: LEAVE if more than 2% behind holding since entry, or if out of range and not ahead of holding in the last 24 hours. Else STAY. (default, "stop N%" sets your own)
+A calculation from chain data, not financial advice.
+
+POSITION  PancakeSwap v3 on base #699863, WETH/USDT 0.01%, staked
+AGAINST HOLDING  -$27.02 (-16.731%) since entry 2025-10-15 18:49:27 UTC
+  position $134.47 with all fees and rewards ($6.83 of it taken out earlier), holding $161.49, both at today's price
+  price loss -$51.93, fees +$5.13, rewards +$19.79
+RANGE  OUT OF RANGE, earning nothing, price 0.00064153 WETH per USDT
+  lower edge 0.00012534 (-80.46%), upper edge 0.00050134 (-21.85%)
+IF YOU LEAVE NOW  all as USDC: $127.67 after gas, 0.036% better than the pool price (WETH>USDC on PancakeSwap, USDT>USDC on PancakeSwap)
+  out come 0.0704147 WETH + 0 USDT, plus fees 0.000214118 WETH + 0.498572 USDT ($0.8308)
+  gas $0.005926 (estimated for this position), rewards to sell: 11.5788 CAKE for $17.26 (CAKE>USDC on PancakeSwap)
+  kept as the two coins: $127.64 after gas and with the rewards sold, no price impact
+LAST 24 HOURS  $0 (0%) against holding: fees $0, rewards $0, price loss $0
+PROOF  chain 8453, entry block 36882410, read at block 75349847, 2026-12-26 04:45:45 UTC
+  RPC mainnet.base.org, base-public.nodies.app, base-mainnet.public.blastapi.io
+  position manager 0x46A15B0b27311cedF172AB29E4f4766fbE7F4364
+  factory 0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865
+  pool 0x526d54cD4FAc2e6B2ddCb6bC98b9292603061f85
+  farm 0xC6A2Db661D5a5690172d8eB0a7DEA2d3008665A3
+  quoter of PancakeSwap v3 0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997
+CONFIDENCE  HIGH: entry, fees and exit all read from the chain, the contract's own exit, simulated at this block, pays the same, with the CAKE its harvest pays
+NOT KNOWN  Coins taken out earlier count as still held. Gas already spent and taxes are not in it. The past says nothing about tomorrow's price.
+NEXT TIME  base pancakeswap #699863 since 2026-12-26 04:45:45 exit to USDC

@@ -1,0 +1,114 @@
+{
+ "verdict": "LEAVE",
+ "headline": "16.731% behind holding ($27.02) since entry",
+ "rule": "LEAVE if more than 2% behind holding since entry, or if out of range and not ahead of holding in the last 24 hours. Else STAY. (default, \"stop N%\" sets your own)",
+ "unit": "USD",
+ "position": {
+  "chain": "base",
+  "exchange": "PancakeSwap v3",
+  "id": "699863",
+  "pool": "0x526d54cD4FAc2e6B2ddCb6bC98b9292603061f85",
+  "pair": "WETH/USDT",
+  "fee_percent": 0.01,
+  "staked_in": "0xC6A2Db661D5a5690172d8eB0a7DEA2d3008665A3",
+  "reward": {
+   "symbol": "CAKE",
+   "address": "0x3055913c90Fcc1A6CE9a358911721eEb942013A1",
+   "uncollected": "11.578766747820724299"
+  },
+  "coins": [
+   {
+    "symbol": "WETH",
+    "address": "0x4200000000000000000000000000000000000006",
+    "amount": "0.070414745913342899",
+    "fees_uncollected": "0.00021411764882948"
+   },
+   {
+    "symbol": "USDT",
+    "address": "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2",
+    "amount": "0",
+    "fees_uncollected": "0.498572"
+   }
+  ]
+ },
+ "from": {
+  "kind": "entry",
+  "time": "2025-10-15 18:49:27 UTC",
+  "block": 36882410
+ },
+ "against_holding": {
+  "value": -27.02,
+  "percent": -16.731,
+  "price_loss": -51.93,
+  "fees": 5.13,
+  "rewards": 19.79,
+  "holding": 161.49,
+  "position": 134.47,
+  "taken_out_earlier": 6.83
+ },
+ "range": {
+  "in_range": false,
+  "price": 0.00064153342,
+  "lower": 0.00012534339,
+  "upper": 0.00050134166,
+  "to_lower_percent": -80.46,
+  "to_upper_percent": -21.85,
+  "price_unit": "WETH per USDT",
+  "ticks": [
+   -200338,
+   -186475
+  ]
+ },
+ "exit": {
+  "asked_for": "USDC",
+  "coins_value": 110.39,
+  "of_which_fees": 0.8308,
+  "rewards_sold": 17.26,
+  "rewards_route": "CAKE>USDC on PancakeSwap",
+  "gas": 0.005927,
+  "gas_how": "estimated for this position",
+  "net": 127.64,
+  "to_usdc": {
+   "net": 127.68,
+   "price_impact_and_fee_percent": -0.042,
+   "route": "WETH>USDC on PancakeSwap, USDT>USDC on PancakeSwap"
+  }
+ },
+ "last_24h": {
+  "hours": 24,
+  "fees": 0,
+  "price_loss": 0,
+  "rewards": 0,
+  "net": 0,
+  "percent": 0
+ },
+ "proof": {
+  "chain_id": 8453,
+  "entry_block": 36882410,
+  "since_block": null,
+  "block": 75349879,
+  "time": "2026-12-26 04:45:51 UTC",
+  "rpc": [
+   "mainnet.base.org",
+   "base-public.nodies.app",
+   "base-mainnet.public.blastapi.io"
+  ],
+  "contracts": {
+   "position_manager": "0x46A15B0b27311cedF172AB29E4f4766fbE7F4364",
+   "factory": "0x0BFbCF9fa4f9C56B0F40a671Ad40E0805A091865",
+   "pool": "0x526d54cD4FAc2e6B2ddCb6bC98b9292603061f85",
+   "farm": "0xC6A2Db661D5a5690172d8eB0a7DEA2d3008665A3",
+   "quoter of PancakeSwap v3": "0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997"
+  },
+  "checked_by_simulation": "the contract's own exit, simulated at this block, pays the same, with the CAKE its harvest pays"
+ },
+ "confidence": {
+  "level": "HIGH",
+  "why": "entry, fees and exit all read from the chain, the contract's own exit, simulated at this block, pays the same, with the CAKE its harvest pays"
+ },
+ "not_known": [
+  "Coins taken out earlier count as still held. Gas already spent and taxes are not in it. The past says nothing about tomorrow's price."
+ ],
+ "next_request": "base pancakeswap #699863 since 2026-12-26 04:45:51 exit to USDC json",
+ "note": "A calculation from chain data, not financial advice."
+}

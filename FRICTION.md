@@ -29,3 +29,29 @@ Only problems that really happened, with the command, the error and the fix. Tim
 5. **`mainnet.base.org` refuses `eth_getLogs` even for one block.**
    Error: `{"code":-32011,"message":"request limit reached"}` with HTTP 429, on the first call.
    Fix: `eth_getBlockReceipts` of the same block works there and holds the same logs.
+
+## 2026-12-26, building the other exchanges
+
+6. **A staked Slipstream token shows moving fee counters.**
+   The position manager's `positions()` gives a live fee growth for staked tokens. The search for changes took every block for a change: `more than 60 changes`.
+   Fix: while a token is staked, only its liquidity, owed coins and staking mark count.
+
+7. **Aero's `IncreaseLiquidity` event is not Uniswap's.**
+   It has two more fields, so another topic. The deposit was not found in the log of its own block.
+   Fix: look for both.
+
+8. **The same token number exists up to four times on Aerodrome.**
+   Each generation of contracts counts from 1. Revert answers for #5353781 with a position from another generation.
+   Fix: look in all of them, and ask when more than one is live.
+
+9. **A token inside a gauge is not always staked.**
+   Aerodrome #1755206 was sent there by a plain transfer. `earned()` reverts, and a sum by hand gives 57 AERO that nobody can get.
+   Fix: ask the gauge for the staking time, and refuse when there is none.
+
+10. **PancakeSwap's `pendingCake()` can be behind.**
+    It leaves out the time since the pool was last touched.
+    Fix: simulate `harvest()` instead.
+
+11. **BNB Chain history, again.**
+    `echo "bnb pancakeswap #7754294" | node src/cli.ts` ended in exit 1 after 13.5 s: `bsc-rpc.publicnode.com Archive requests require a personal token`, `bsc-mainnet.public.blastapi.io Your request has been rate-limited`.
+    Fix, in part: the search for the entry now stops 3.5 s earlier, and the rest of the answer is delivered with that part unknown. A real fix needs an archive key.
