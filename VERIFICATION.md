@@ -431,7 +431,7 @@ Step 3, Base, staked and unstaked: 4.3 to 8.4 seconds. BNB Chain with the key: 3
 
 ## The shop, rehearsed on this machine
 
-With a throwaway wallet that was never funded, and a stand-in that says "registered". The container image itself was not built here, there is no Docker daemon. No payment was made.
+With a throwaway wallet that was never funded, and a stand-in that says "registered". No payment was made. The container image was built on Render for the first time, on 2026-12-26 at 05:34 UTC, and started.
 
 | Check | Result |
 |---|---|

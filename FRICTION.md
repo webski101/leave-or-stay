@@ -77,3 +77,7 @@ Only problems that really happened, with the command, the error and the fix. Tim
 16. **nginx could not open its log in the container script.**
     `open() "/dev/stderr" failed (13: Permission denied)`: the pipe belongs to root, nginx runs as a normal user.
     Fix: send all output through a pipe of the normal user, `exec > >(cat) 2>&1`.
+
+17. **Render could not read a private repository.**
+    `POST /v1/services` -> 400 `passed in repository URL is invalid or unfetchable`.
+    Fix: give Render's GitHub app access to it, or make it public. It is public now.
